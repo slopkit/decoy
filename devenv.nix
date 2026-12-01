@@ -1,0 +1,19 @@
+{ pkgs, ... }:
+{
+  languages.rust.enable = true;
+  languages.javascript = {
+    enable = true;
+    package = pkgs.nodejs_24;
+    bun.enable = true;
+  };
+
+  packages = with pkgs; [
+    curl
+    git
+    jq
+  ];
+
+  enterShell = ''
+    echo "slopkit/decoy dev shell"
+  '';
+}

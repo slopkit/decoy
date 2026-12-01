@@ -1,0 +1,6 @@
+/target
+/result
+/.devenv/
+/.devenv.flake.nix
+/.direnv/
+node_modules/
