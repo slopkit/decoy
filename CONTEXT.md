@@ -32,6 +32,14 @@ _Avoid_: default rule, fallthrough
 The record of every intercepted request and the response Decoy gave, which others query to assert on what was called.
 _Avoid_: log, history, recording
 
+**Proxy Mode**:
+Reaching Decoy by configuring the client to use it as an HTTP(S) proxy (`HTTPS_PROXY`). Intercepted Hosts are answered by Decoy; other hosts are tunnelled untouched.
+_Avoid_: forward mode, explicit mode
+
+**Transparent Mode**:
+Reaching Decoy through its DNS: the client resolves an Intercepted Host to Decoy's address and connects straight to Decoy's TLS port, with no proxy setting on the client.
+_Avoid_: reverse mode, DNS mode
+
 **Decoy CA**:
 The certificate authority Decoy uses to answer HTTPS for Intercepted Hosts. Clients must trust it.
 _Avoid_: root cert, MITM cert, test CA
