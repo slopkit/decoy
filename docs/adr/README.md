@@ -5,3 +5,5 @@ Accepted ADRs for SlopKit Decoy. Vocabulary: [`../../CONTEXT.md`](../../CONTEXT.
 | ADR | Title |
 |---|---|
 | [2026-12-01](./2026-12-01-dns-proxy-binary-rule-host-adr.md) | One DNS + HTTP(S) proxy binary; Rule Host with embedded fallback |
+| [2026-12-01](./2026-12-01-ca-and-leaf-certificates-adr.md) | One persisted Decoy CA; leaf certificates per SNI for Intercepted Hosts, long-lived |
+| [2026-12-01](./2026-12-01-rule-matching-and-journal-adr.md) | Declarative Rule matching, in-memory state, buffered bodies |

@@ -1,5 +1,91 @@
 # SlopKit Decoy
 
-One binary that is a DNS server and an HTTP(S) proxy. It answers third-party traffic with rules registered at runtime.
+One binary that is a DNS server and an HTTP(S) proxy. It answers third-party traffic (say `api.stripe.com`) with Rules registered at runtime, and records every call in a Call Journal. Applications are not changed.
 
-Vocabulary: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/). Developed inside the [stack-hunt](https://gitlab.techtailors.net/slopkit/stack-hunt) pot stack.
+Vocabulary: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/). Control API: [docs/api.md](docs/api.md). Developed inside the [stack-hunt](https://gitlab.techtailors.net/slopkit/stack-hunt) pot stack.
+
+Status: core (C1) and runtime control (C2). Handlers (Rule Host, Embedded Mode) and Setup Helpers are not built yet.
+
+## Run it
+
+```bash
+devenv shell
+cargo run -- serve --intercept api.stripe.com
+```
+
+| What | Default | Flag |
+|---|---|---|
+| Control API | `127.0.0.1:7411` | `--control-listen` |
+| Explicit proxy (HTTP + CONNECT) | `127.0.0.1:7412` | `--proxy-listen`, `--no-proxy` |
+| Transparent TLS (route by SNI) | `127.0.0.1:7413` | `--tls-listen`, `--no-tls` |
+| DNS, UDP and TCP | `127.0.0.1:5300` | `--dns-listen`, `--no-dns` |
+| Transparent plain HTTP (route by Host), off by default | | `--http-listen` |
+| State directory (the Decoy CA) | `$DECOY_STATE_DIR`, else `~/.local/state/decoy` | `--state-dir` |
+
+Other flags: `--dns-answer` (what Intercepted Hosts resolve to, default `127.0.0.1`), `--upstream-dns` (default: first nameserver in `/etc/resolv.conf`), `--upstream-ca` (extra roots to trust for passthrough), `--transparent-https-port`, `--journal-capacity`, `--intercept host[=fail|passthrough|default]`. `decoy serve --help` lists them all.
+
+## Trust the Decoy CA
+
+Decoy mints leaf certificates for Intercepted Hosts from its own CA. Clients must trust it.
+
+```bash
+decoy ca export > decoy-ca.pem     # creates the CA on first use
+decoy ca path                      # path of ca.pem in the state dir
+curl localhost:7411/ca             # the same PEM, from a running instance
+```
+
+| Client | Trust the CA with |
+|---|---|
+| curl, OpenSSL, Python `requests`, Go, Ruby | `SSL_CERT_FILE=ca.pem` (`--cacert`; `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`) |
+| Node | `NODE_EXTRA_CA_CERTS=ca.pem` |
+| Bun | `NODE_EXTRA_CA_CERTS=ca.pem` or `SSL_CERT_FILE=ca.pem` (both verified) |
+| Java | import into a trust store (`keytool -importcert`) |
+| Rust `reqwest` with `webpki-roots` | needs `add_root_certificate` from the PEM; it ignores the environment |
+
+The CA private key never leaves the state directory (mode 0600). Do not trust this CA outside test environments.
+
+## Two ways to reach Decoy
+
+**1. Explicit proxy.** Point the client at the proxy. Intercepted Hosts are answered by Decoy; every other host is tunnelled to the real destination untouched.
+
+```bash
+export HTTPS_PROXY=http://127.0.0.1:7412 HTTP_PROXY=http://127.0.0.1:7412
+export SSL_CERT_FILE=$(decoy ca path) NODE_EXTRA_CA_CERTS=$(decoy ca path)
+curl https://api.stripe.com/v1/charges
+```
+
+Node ≥ 24 only honors `HTTPS_PROXY` for `fetch` when `NODE_USE_ENV_PROXY=1` is set. Without it, `fetch` goes straight to the real service.
+
+**2. DNS + transparent TLS.** Use Decoy as the client's resolver. Intercepted Hosts resolve to Decoy's address, so the client connects to Decoy's TLS port and the SNI picks the host. Everything else is forwarded to the upstream resolver. Run Decoy with `--tls-listen 0.0.0.0:443 --dns-listen 0.0.0.0:53` (or forward the ports) and set `--dns-answer` to an address clients can reach. Other record types (AAAA when there is no IPv6 answer, HTTPS/SVCB) are answered empty for Intercepted Hosts so clients cannot find the real address.
+
+## Register hosts and Rules at runtime
+
+```bash
+api=http://127.0.0.1:7411
+curl -X POST $api/hosts -d '{"name":"api.stripe.com","unmatched":"fail"}'
+curl -X POST $api/rules -d '{
+  "label": "demo", "host": "api.stripe.com", "method": "POST",
+  "path": {"prefix": "/v1/payment_intents"},
+  "respond": {"status": 402, "json": {"error": {"code": "card_declined"}}}
+}'
+curl -s "$api/calls?host=api.stripe.com&header=baggage:scenario=demo" | jq
+curl -X DELETE "$api/rules?label=demo"
+```
+
+Unmatched Policy per host: `fail` (502 with a body that names the request), `passthrough` (forward to the real host), `default` (a canned response). The full API is in [docs/api.md](docs/api.md).
+
+## Limits
+
+* Bodies are buffered (no streaming or SSE through Decoy). Requests over `--max-body` get `413`.
+* HTTP(S) only: no SMTP STARTTLS or raw TCP, and clients that connect by IP address are not intercepted.
+* Clients that ignore the system trust store or pin certificates will reject Decoy's certificates. See the table above.
+* Rules, hosts and the journal live in memory; only the CA persists.
+* The control API has no authentication; keep it on localhost.
+
+## Tests
+
+```bash
+cargo test
+```
+
+The integration tests start Decoy, a fake HTTPS origin and a fake upstream DNS server, then make real HTTPS calls through the proxy and through DNS + transparent TLS with a client that trusts only the exported CA.
