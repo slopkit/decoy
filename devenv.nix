@@ -1,9 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   languages.rust.enable = true;
   languages.javascript = {
     enable = true;
-    package = pkgs.nodejs_24;
+    package = lib.mkDefault pkgs.nodejs_24;
     bun.enable = true;
   };
 
