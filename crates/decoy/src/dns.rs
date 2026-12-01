@@ -36,9 +36,8 @@ pub async fn start(
     config: DnsConfig,
     cancel: CancellationToken,
 ) -> Result<DnsServer> {
-    let udp = UdpSocket::bind(listen).await?;
+    let (udp, tcp) = bind_pair(listen).await?;
     let udp_addr = udp.local_addr()?;
-    let tcp = TcpListener::bind(SocketAddr::new(listen.ip(), udp_addr.port())).await?;
     let tcp_addr = tcp.local_addr()?;
     let config = Arc::new(config);
     let udp = Arc::new(udp);
@@ -80,6 +79,22 @@ pub async fn start(
         udp: udp_addr,
         tcp: tcp_addr,
     })
+}
+
+/// Binds UDP and TCP on the same port. With port 0 the OS picks the UDP port, and the TCP port
+/// of the same number may be taken, so try again with another.
+async fn bind_pair(listen: SocketAddr) -> Result<(UdpSocket, TcpListener)> {
+    let attempts = if listen.port() == 0 { 20 } else { 1 };
+    let mut last = None;
+    for _ in 0..attempts {
+        let udp = UdpSocket::bind(listen).await?;
+        let port = udp.local_addr()?.port();
+        match TcpListener::bind(SocketAddr::new(listen.ip(), port)).await {
+            Ok(tcp) => return Ok((udp, tcp)),
+            Err(error) => last = Some(error),
+        }
+    }
+    Err(last.expect("at least one attempt").into())
 }
 
 async fn serve_tcp(config: Arc<DnsConfig>, mut stream: TcpStream) {
