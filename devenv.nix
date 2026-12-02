@@ -9,6 +9,7 @@
 
   packages = with pkgs; [
     curl
+    deno
     git
     jq
   ];

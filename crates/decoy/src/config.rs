@@ -41,6 +41,10 @@ pub struct Config {
     pub max_body: usize,
     /// The Call Journal keeps at most this much of each body.
     pub journal_body: usize,
+    /// The Rule Host runtime command (`["node"]`, `["bun"]`, `["deno", "run", "-A"]`).
+    pub rule_host: Vec<String>,
+    /// Where Handlers run unless the Rule's `handler.mode` says otherwise.
+    pub handler_mode: crate::handlers::Mode,
     /// Intercepted Hosts registered at startup.
     pub intercept: Vec<(String, UnmatchedPolicy)>,
 }
@@ -64,6 +68,8 @@ impl Default for Config {
             journal_capacity: 10_000,
             max_body: 16 * 1024 * 1024,
             journal_body: 1024 * 1024,
+            rule_host: vec!["node".into()],
+            handler_mode: crate::handlers::Mode::Host,
             intercept: Vec::new(),
         }
     }
