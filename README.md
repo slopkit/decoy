@@ -4,7 +4,7 @@ One binary that is a DNS server and an HTTP(S) proxy. It answers third-party tra
 
 Vocabulary: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/). Control API: [docs/api.md](docs/api.md). Developed inside the [stack-hunt](https://gitlab.techtailors.net/slopkit/stack-hunt) pot stack.
 
-Status: core (C1) and runtime control (C2). Handlers (Rule Host, Embedded Mode) and Setup Helpers are not built yet.
+Status: core (C1), runtime control (C2) and Handlers in a Rule Host (C3). Embedded Mode and Setup Helpers are not built yet.
 
 ## Run it
 
@@ -73,6 +73,26 @@ curl -X DELETE "$api/rules?label=demo"
 ```
 
 Unmatched Policy per host: `fail` (502 with a body that names the request), `passthrough` (forward to the real host), `default` (a canned response). The full API is in [docs/api.md](docs/api.md).
+
+## Handlers
+
+A Rule can be answered by code. Write a Workers-style module and reference it:
+
+```ts
+// handlers/stripe.ts
+export default {
+  async fetch(request: Request, env: { decoy: { ruleId: string } }) {
+    return Response.json({ error: { type: "card_error", code: "card_declined" } }, { status: 402 });
+  },
+};
+```
+
+```bash
+decoy serve --rule-host node          # or bun, or "deno run -A"
+curl -X POST $api/rules -d '{"host":"api.stripe.com","handler":{"module":"handlers/stripe.ts"}}'
+```
+
+Handlers run in a Rule Host, a process in that runtime, so npm imports work. Types are in [`packages/decoy`](packages/decoy) (`@slopkit/decoy`); the protocol is in [docs/rule-host-protocol.md](docs/rule-host-protocol.md).
 
 ## Limits
 

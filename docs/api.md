@@ -74,7 +74,7 @@ POST /rules
 | `headers` | All conditions must hold. `{"name":"x"}` requires the header, `equals` compares the whole value, `contains` is a substring match (use it for `baggage`). Names are case-insensitive. |
 | `priority` | Integer, default 0. |
 | `respond` | The declarative answer: see below. |
-| `handler` | Reserved for Handlers (C3, C4). Exactly one of `respond` and `handler` is required. Until a Handler runtime is registered, a Rule with `handler` is refused with `501`. |
+| `handler` | Code that computes the answer: `{"module": "path.ts", "env": {…}, "mode": "host"}`, see [Rule Host protocol](rule-host-protocol.md). Exactly one of `respond` and `handler` is required. A Decoy with no Handler runtime refuses it with `501`; a missing module is `422`. |
 
 **Which Rule answers.** Among all Rules that match, the highest `priority` wins, and among equals the newest. So a later Rule overrides an earlier one without deleting it: delete it (or its label) to go back.
 

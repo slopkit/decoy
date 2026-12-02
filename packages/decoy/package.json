@@ -1,0 +1,14 @@
+{
+  "name": "@slopkit/decoy",
+  "version": "0.1.0",
+  "description": "Handler SDK and Rule Host for SlopKit Decoy",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./host": "./host.mjs"
+  },
+  "files": ["index.js", "index.d.ts", "host.mjs"]
+}

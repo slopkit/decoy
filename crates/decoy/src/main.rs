@@ -99,6 +99,13 @@ struct ServeArgs {
     /// Bytes of each body kept in the Call Journal.
     #[arg(long, default_value_t = 1024 * 1024)]
     journal_body: usize,
+    /// Command that starts the Rule Host's JavaScript runtime, e.g. `node`, `bun` or
+    /// `deno run -A`. Handlers run there, with npm imports.
+    #[arg(long, env = "DECOY_RULE_HOST", default_value = "node")]
+    rule_host: String,
+    /// Where Handlers run unless the Rule says otherwise: `host` or `embedded`.
+    #[arg(long, env = "DECOY_HANDLER_MODE", default_value = "host")]
+    handler_mode: decoy::handlers::Mode,
     /// Register an Intercepted Host at startup: `host` or `host=fail|passthrough|default`.
     /// Repeatable.
     #[arg(long = "intercept", value_name = "HOST[=POLICY]")]
@@ -169,8 +176,13 @@ async fn serve(state_dir: PathBuf, args: ServeArgs) -> Result<()> {
         journal_capacity: args.journal_capacity,
         max_body: args.max_body,
         journal_body: args.journal_body,
+        rule_host: args.rule_host.split_whitespace().map(str::to_owned).collect(),
+        handler_mode: args.handler_mode,
         intercept,
     };
+    if config.rule_host.is_empty() {
+        return Err(anyhow!("--rule-host must not be empty"));
+    }
     let decoy = decoy::Decoy::start(config.clone()).await?;
     eprintln!("decoy: control API   http://{}", decoy.control);
     if let (Some(udp), Some(_)) = (decoy.dns_udp, decoy.dns_tcp) {

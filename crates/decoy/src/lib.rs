@@ -6,10 +6,13 @@ pub mod config;
 pub mod control;
 pub mod dns;
 pub mod engine;
+pub mod embedded;
 pub mod handler;
+pub mod handlers;
 pub mod journal;
 pub mod model;
 pub mod proxy;
+pub mod rule_host;
 pub mod state;
 pub mod upstream;
 
@@ -38,7 +41,12 @@ pub struct Decoy {
 
 impl Decoy {
     pub async fn start(config: Config) -> Result<Decoy> {
-        Self::start_with_handlers(config, None).await
+        let handlers = handlers::Handlers {
+            host: rule_host::RuleHost::new(config.rule_host.clone(), &config.state_dir),
+            embedded: embedded::Embedded::default(),
+            default_mode: config.handler_mode,
+        };
+        Self::start_with_handlers(config, Some(Arc::new(handlers))).await
     }
 
     /// Starts Decoy with a Handler runtime (the C3/C4 seam, see [`handler`]).
