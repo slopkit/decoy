@@ -4,7 +4,7 @@ One binary that is a DNS server and an HTTP(S) proxy. It answers third-party tra
 
 Vocabulary: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/). Control API: [docs/api.md](docs/api.md). Developed inside the [stack-hunt](https://gitlab.techtailors.net/slopkit/stack-hunt) pot stack.
 
-Status: core (C1), runtime control (C2) and Handlers in a Rule Host (C3). Embedded Mode and Setup Helpers are not built yet.
+Status: core (C1), runtime control (C2), Handlers in a Rule Host (C3) and Embedded Mode (C4). Setup Helpers are not built yet.
 
 ## Run it
 
@@ -92,7 +92,7 @@ decoy serve --rule-host node          # or bun, or "deno run -A"
 curl -X POST $api/rules -d '{"host":"api.stripe.com","handler":{"module":"handlers/stripe.ts"}}'
 ```
 
-Handlers run in a Rule Host, a process in that runtime, so npm imports work. Types are in [`packages/decoy`](packages/decoy) (`@slopkit/decoy`); the protocol is in [docs/rule-host-protocol.md](docs/rule-host-protocol.md).
+Handlers run in a Rule Host, a process in that runtime, so npm imports work. Without any runtime installed, `--handler-mode embedded` (or `"mode": "embedded"` on a Rule) runs the same file inside Decoy, with no npm imports: see [docs/embedded-mode.md](docs/embedded-mode.md). Types are in [`packages/decoy`](packages/decoy) (`@slopkit/decoy`); the protocol is in [docs/rule-host-protocol.md](docs/rule-host-protocol.md).
 
 ## Limits
 

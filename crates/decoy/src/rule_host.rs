@@ -162,23 +162,10 @@ impl RuleHost {
         request: HandlerRequest,
     ) -> Result<CompiledResponse, HandlerError> {
         let conn = self.connect().await.map_err(HandlerError)?;
-        let query = request.query.as_deref().map(|q| format!("?{q}")).unwrap_or_default();
-        let headers: Vec<Value> = request
-            .headers
-            .iter()
-            .filter_map(|(k, v)| Some(json!([k.as_str(), v.to_str().ok()?])))
-            .collect();
         let params = json!({
             "module": module,
             "env": env.cloned().unwrap_or(Value::Null),
-            "request": {
-                "ruleId": request.rule_id,
-                "host": request.host,
-                "url": format!("{}://{}{}{}", request.scheme, request.host, request.path, query),
-                "method": request.method,
-                "headers": headers,
-                "bodyBase64": B64.encode(&request.body),
-            },
+            "request": encode_request(&request),
         });
         let result = self
             .request(&conn, "handler.fetch", params)
@@ -188,7 +175,7 @@ impl RuleHost {
     }
 }
 
-fn parse_response(result: &Value) -> Result<CompiledResponse, String> {
+pub(crate) fn parse_response(result: &Value) -> Result<CompiledResponse, String> {
     let status = result["status"]
         .as_u64()
         .and_then(|s| StatusCode::from_u16(s as u16).ok())
@@ -218,5 +205,27 @@ fn parse_response(result: &Value) -> Result<CompiledResponse, String> {
         headers,
         body: body.into(),
         delay: None,
+    })
+}
+
+/// A request as the Rule Host and Embedded Mode see it (`request` in `handler.fetch`).
+pub(crate) fn encode_request(request: &HandlerRequest) -> Value {
+    let query = request
+        .query
+        .as_deref()
+        .map(|q| format!("?{q}"))
+        .unwrap_or_default();
+    let headers: Vec<Value> = request
+        .headers
+        .iter()
+        .filter_map(|(k, v)| Some(json!([k.as_str(), v.to_str().ok()?])))
+        .collect();
+    json!({
+        "ruleId": request.rule_id,
+        "host": request.host,
+        "url": format!("{}://{}{}{}", request.scheme, request.host, request.path, query),
+        "method": request.method,
+        "headers": headers,
+        "bodyBase64": B64.encode(&request.body),
     })
 }

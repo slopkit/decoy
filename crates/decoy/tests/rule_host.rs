@@ -132,6 +132,100 @@ async fn rule_host_on_deno() {
 }
 
 #[tokio::test]
+async fn embedded_mode() {
+    exercise(&fixture(&["definitely-not-a-runtime"], Mode::Embedded).await).await;
+}
+
+#[tokio::test]
+async fn portable_handlers_give_the_same_answer_in_both_modes() {
+    let mut answers = Vec::new();
+    for (runtime, mode) in [
+        (&["node"][..], Mode::Host),
+        (&["bun"][..], Mode::Host),
+        (&["deno", "run", "-A"][..], Mode::Host),
+        (&["none"][..], Mode::Embedded),
+    ] {
+        let fx = fixture(runtime, mode).await;
+        fx.add_rule(json!({
+            "host": "api.stripe.test",
+            "handler": { "module": handler_path("portable.ts"), "env": { "who": "me" } }
+        }))
+        .await;
+        let response = fx
+            .proxy_client()
+            .post("https://api.stripe.test/v1/x?q=1")
+            .header("accept", "text/x")
+            .body("amount=250&currency=eur")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), 201, "{runtime:?}");
+        assert_eq!(response.headers()["x-kind"], "form");
+        let cookies: Vec<_> = response.headers().get_all("set-cookie").iter().collect();
+        assert_eq!(cookies.len(), 2, "{runtime:?}");
+        answers.push(response.text().await.unwrap());
+    }
+    let first: Value = serde_json::from_str(&answers[0]).unwrap();
+    assert_eq!(first["origin"], "https://api.stripe.test");
+    assert_eq!(first["path"], "/v1/x");
+    assert_eq!(first["amount"], 250);
+    assert_eq!(first["tagged"], "<me>");
+    assert_eq!(first["accept"], "text/x");
+    assert_eq!(first["emoji"], "héllo ✓");
+    assert_eq!(first["b64"], "ZGVjb3k=");
+    assert_eq!(first["fromUrl"], "https://a.test/b/x?y=1");
+    for other in &answers[1..] {
+        assert_eq!(other, &answers[0]);
+    }
+}
+
+#[tokio::test]
+async fn embedded_mode_refuses_npm_imports_and_bad_syntax_when_the_rule_is_registered() {
+    let fx = fixture(&["node"], Mode::Embedded).await;
+    let (status, body) = fx
+        .post(
+            "/rules",
+            json!({ "host": "api.stripe.test", "handler": { "module": handler_path("imports_npm.ts") } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    let message = body["error"].as_str().unwrap();
+    assert!(message.contains("cannot import `zod`"), "{message}");
+    assert!(message.contains("Rule Host"), "{message}");
+
+    let (status, body) = fx
+        .post(
+            "/rules",
+            json!({ "host": "api.stripe.test", "handler": { "module": handler_path("syntax_error.ts") } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    assert!(body["error"].as_str().unwrap().contains("syntax_error.ts"));
+
+    // The same Handler is fine in the Rule Host (the import fails only when it runs).
+    let (status, _) = fx
+        .post(
+            "/rules",
+            json!({ "host": "api.stripe.test", "handler": { "module": handler_path("imports_npm.ts"), "mode": "host" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED);
+}
+
+#[tokio::test]
+async fn embedded_mode_provides_the_sdk_import() {
+    let fx = fixture(&["none"], Mode::Embedded).await;
+    fx.add_rule(json!({ "host": "api.stripe.test", "handler": { "module": handler_path("sdk_import.ts") } })).await;
+    let response = fx
+        .proxy_client()
+        .get("https://api.stripe.test/")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.text().await.unwrap(), "sdk ok");
+}
+
+#[tokio::test]
 async fn bad_handlers_are_refused_or_reported() {
     let fx = fixture(&["node"], Mode::Host).await;
     let (status, body) = fx

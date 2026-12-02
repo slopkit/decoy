@@ -27,11 +27,13 @@ http-body-util = "0.1.5"
 hyper = { version = "1.13.0", features = ["server", "client", "http1", "http2"] }
 hyper-util = { version = "0.1.21", features = ["tokio", "server-auto", "client-legacy", "http1", "http2"] }
 rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pem", "x509-parser"] }
+rquickjs = { version = "0.15.0", features = ["loader"] }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-native-certs = "0.8.5"
 rustls-pemfile = "2.2.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+swc_core = { version = "85.1.1", features = ["ecma_ast", "ecma_parser", "ecma_codegen", "ecma_transforms_typescript", "ecma_transforms", "ecma_visit", "common"] }
 thiserror = "2.0.21"
 time = { version = "0.3.55", features = ["formatting", "parsing", "macros"] }
 tokio = { version = "1.54.1", features = ["full"] }
