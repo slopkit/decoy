@@ -2,9 +2,9 @@
 
 One binary that is a DNS server and an HTTP(S) proxy. It answers third-party traffic (say `api.stripe.com`) with Rules registered at runtime, and records every call in a Call Journal. Applications are not changed.
 
-Vocabulary: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/). Control API: [docs/api.md](docs/api.md). Developed inside the [stack-hunt](https://gitlab.techtailors.net/slopkit/stack-hunt) pot stack.
+Vocabulary: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/). Control API: [docs/api.md](docs/api.md). Setup Helpers: [docs/setup-helpers.md](docs/setup-helpers.md). Developed inside the [stack-hunt](https://gitlab.techtailors.net/slopkit/stack-hunt) pot stack.
 
-Status: core (C1), runtime control (C2), Handlers in a Rule Host (C3) and Embedded Mode (C4). Setup Helpers are not built yet.
+Status: core (C1), runtime control (C2), Handlers in a Rule Host (C3), Embedded Mode (C4) and Setup Helpers (C5).
 
 ## Run it
 
@@ -24,7 +24,17 @@ cargo run -- serve --intercept api.stripe.com
 
 Other flags: `--dns-answer` (what Intercepted Hosts resolve to, default `127.0.0.1`), `--upstream-dns` (default: first nameserver in `/etc/resolv.conf`), `--upstream-ca` (extra roots to trust for passthrough), `--transparent-https-port`, `--journal-capacity`, `--intercept host[=fail|passthrough|default]`. `decoy serve --help` lists them all.
 
+## The short way: `decoy run`
+
+```bash
+decoy serve --intercept api.stripe.com &
+decoy run -- curl https://api.stripe.com/v1/charges     # proxy, CA bundle and Node's env proxy set
+decoy setup browser | docker | kubernetes                # see docs/setup-helpers.md
+```
+
 ## Trust the Decoy CA
+
+Do it by hand only if `decoy run` does not fit. **`SSL_CERT_FILE` replaces the client's roots**, so it must name a bundle of public roots plus the Decoy CA (`decoy ca bundle` writes it), not the Decoy CA alone, or every other HTTPS host fails.
 
 Decoy mints leaf certificates for Intercepted Hosts from its own CA. Clients must trust it.
 
@@ -36,9 +46,9 @@ curl localhost:7411/ca             # the same PEM, from a running instance
 
 | Client | Trust the CA with |
 |---|---|
-| curl, OpenSSL, Python `requests`, Go, Ruby | `SSL_CERT_FILE=ca.pem` (`--cacert`; `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`) |
+| curl, OpenSSL, Python `requests`, Go, Ruby | `SSL_CERT_FILE=$(decoy ca bundle)` (`REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`); `--cacert ca.pem` only for a single call |
 | Node | `NODE_EXTRA_CA_CERTS=ca.pem` |
-| Bun | `NODE_EXTRA_CA_CERTS=ca.pem` or `SSL_CERT_FILE=ca.pem` (both verified) |
+| Bun | `NODE_EXTRA_CA_CERTS=ca.pem` or `SSL_CERT_FILE=<bundle>` (verified with `decoy run`) |
 | Java | import into a trust store (`keytool -importcert`) |
 | Rust `reqwest` with `webpki-roots` | needs `add_root_certificate` from the PEM; it ignores the environment |
 
@@ -50,7 +60,7 @@ The CA private key never leaves the state directory (mode 0600). Do not trust th
 
 ```bash
 export HTTPS_PROXY=http://127.0.0.1:7412 HTTP_PROXY=http://127.0.0.1:7412
-export SSL_CERT_FILE=$(decoy ca path) NODE_EXTRA_CA_CERTS=$(decoy ca path)
+export SSL_CERT_FILE=$(decoy ca bundle) NODE_EXTRA_CA_CERTS=$(decoy ca path) NODE_USE_ENV_PROXY=1
 curl https://api.stripe.com/v1/charges
 ```
 

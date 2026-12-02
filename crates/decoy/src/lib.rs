@@ -13,6 +13,7 @@ pub mod journal;
 pub mod model;
 pub mod proxy;
 pub mod rule_host;
+pub mod setup;
 pub mod state;
 pub mod upstream;
 

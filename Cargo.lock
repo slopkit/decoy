@@ -439,6 +439,7 @@ dependencies = [
  "hyper-util",
  "rcgen",
  "reqwest",
+ "ring",
  "rquickjs",
  "rustls",
  "rustls-native-certs",
@@ -454,6 +455,7 @@ dependencies = [
  "tokio-util",
  "tracing",
  "tracing-subscriber",
+ "x509-parser",
 ]
 
 [[package]]
