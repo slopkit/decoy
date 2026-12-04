@@ -1,0 +1,96 @@
+# Decoy's pipeline.
+# - Merge requests and main: build the Nix packages and run the Rust tests.
+# - A tag `X.Y.Z` releases X.Y.Z:
+#     cram:release    the `decoy` binary (packages/generic/decoy/X.Y.Z/decoy-linux-amd64)
+#     npm:publish     the @slopkit/decoy SDK to this project's npm registry
+#     catalog:release a GitLab Release
+#   The tag must equal the version in cram.toml, the crate, packages/decoy and nix/package.nix.
+stages:
+  - test
+  - release
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+include:
+  - component: $CI_SERVER_FQDN/slopkit/cram/release@main
+    inputs:
+      app: decoy
+      config: cram.toml
+      website_project: slopkit/decoy-website
+      website_token: CRAM_WEBSITE_TOKEN
+
+test:
+  stage: test
+  tags: [nix]
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: on_success
+  script:
+    - set -euo pipefail
+    - nix --extra-experimental-features 'nix-command flakes' build --no-link .#decoy .#decoy-sdk
+    - nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#devenv -c devenv shell -- cargo test --locked
+
+version-check:
+  stage: test
+  tags: [nix]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - set -euo pipefail
+    - |
+      want="$CI_COMMIT_TAG"
+      for f in cram.toml crates/decoy/Cargo.toml; do
+        grep -q "^version *= *\"$want\"" "$f" || { echo "$f does not say version $want" >&2; exit 1; }
+      done
+      grep -q "\"version\": \"$want\"" packages/decoy/package.json || { echo "packages/decoy/package.json is not $want" >&2; exit 1; }
+      grep -q "version = \"$want\";" nix/package.nix || { echo "nix/package.nix does not say version $want" >&2; exit 1; }
+
+npm:publish:
+  stage: release
+  tags: [nix]
+  needs: [version-check]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - set -euo pipefail
+    - cd packages/decoy
+    - |
+      registry="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+      printf '@slopkit:registry=%s\n//%s:_authToken=%s\n' "$registry" "${registry#*://}" "$CI_JOB_TOKEN" > .npmrc
+    # A moved tag re-runs the release: skip the publish when this version is
+    # already in the registry, since npm never overwrites a version.
+    - |
+      nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#nodejs_24 -c sh -c '
+        version="$(node -p "require(\"./package.json\").version")"
+        if npm view "@slopkit/decoy@$version" version >/dev/null 2>&1; then
+          echo "@slopkit/decoy@$version is already published; skipping"
+        else
+          npm publish
+        fi'
+
+catalog:release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/cli:latest
+  tags: [kubernetes, k8s]
+  needs: [version-check, cram:release, npm:publish]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "Releasing decoy $CI_COMMIT_TAG"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: decoy $CI_COMMIT_TAG
+    description: |
+      The `decoy` CLI and the `@slopkit/decoy` SDK, version $CI_COMMIT_TAG.
+    assets:
+      links:
+        - name: decoy-linux-amd64
+          url: $CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/decoy/$CI_COMMIT_TAG/decoy-linux-amd64
+          link_type: package

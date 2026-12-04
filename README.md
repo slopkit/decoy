@@ -24,6 +24,10 @@ cargo run -- serve --intercept api.stripe.com
 
 Other flags: `--dns-answer` (what Intercepted Hosts resolve to, default `127.0.0.1`), `--upstream-dns` (default: first nameserver in `/etc/resolv.conf`), `--upstream-ca` (extra roots to trust for passthrough), `--transparent-https-port`, `--journal-capacity`, `--intercept host[=fail|passthrough|default]`. `decoy serve --help` lists them all.
 
+## Nix and releases
+
+`nix build .#decoy` builds the CLI and `nix build .#decoy-sdk` the `@slopkit/decoy` package (`$out/lib/node_modules/@slopkit/decoy`). [`nix/package.nix`](nix/package.nix) is `callPackage`-able, so other repos (the Rig `decoy` layer) build both from a checkout without evaluating the flake. A tag `X.Y.Z` releases a self-extracting `decoy` binary through the `slopkit/cram` release component ([`cram.toml`](cram.toml)) and publishes `@slopkit/decoy` to this project's npm registry ([`.gitlab-ci.yml`](.gitlab-ci.yml)). The version in `cram.toml`, `crates/decoy/Cargo.toml`, `packages/decoy/package.json` and `nix/package.nix` must equal the tag; the `version-check` job fails otherwise.
+
 ## The short way: `decoy run`
 
 ```bash

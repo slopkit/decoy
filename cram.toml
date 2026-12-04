@@ -1,0 +1,12 @@
+# cram release manifest. On a tag, the slopkit/cram/release component packs the
+# flake output `.#decoy` into one self-extracting binary (no Nix needed on the
+# target) and uploads it as packages/generic/decoy/<version>/decoy-linux-amd64.
+# Keep `version` equal to the crate's version, packages/decoy/package.json,
+# nix/package.nix and the release tag.
+[[app]]
+name     = "decoy"
+version  = "0.1.0"
+domain   = "decoy.slopkit.dev"
+channels = ["stable"]
+flake    = ".#decoy"
+bin      = "bin/decoy"
