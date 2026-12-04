@@ -22,6 +22,8 @@ include:
     inputs:
       app: decoy
       config: cram.toml
+      website_project: slopkit/decoy-website
+      website_token: CRAM_WEBSITE_TOKEN
 
 test:
   stage: test
@@ -52,17 +54,26 @@ version-check:
 
 npm:publish:
   stage: release
-  image: node:24
-  tags: [kubernetes, k8s]
+  tags: [nix]
   needs: [version-check]
   rules:
     - if: $CI_COMMIT_TAG
   script:
+    - set -euo pipefail
     - cd packages/decoy
     - |
       registry="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
       printf '@slopkit:registry=%s\n//%s:_authToken=%s\n' "$registry" "${registry#*://}" "$CI_JOB_TOKEN" > .npmrc
-    - npm publish
+    # A moved tag re-runs the release: skip the publish when this version is
+    # already in the registry, since npm never overwrites a version.
+    - |
+      nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#nodejs_24 -c sh -c '
+        version="$(node -p "require(\"./package.json\").version")"
+        if npm view "@slopkit/decoy@$version" version >/dev/null 2>&1; then
+          echo "@slopkit/decoy@$version is already published; skipping"
+        else
+          npm publish
+        fi'
 
 catalog:release:
   stage: release
