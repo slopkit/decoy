@@ -77,8 +77,10 @@ catalog:release:
   release:
     tag_name: $CI_COMMIT_TAG
     name: decoy $CI_COMMIT_TAG
+    # The runner passes the description through a shell, so backticks are
+    # escaped; unescaped, they ran as commands and left the names out.
     description: |
-      The `decoy` CLI and the `@slopkit/decoy` SDK, version $CI_COMMIT_TAG.
+      The \`decoy\` CLI and the \`@slopkit/decoy\` SDK, version $CI_COMMIT_TAG.
     assets:
       links:
         - name: decoy-linux-amd64
