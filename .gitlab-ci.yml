@@ -1,10 +1,13 @@
 # Decoy's pipeline.
+# - Releasing is one manual pipeline run: run a pipeline on main with CRAM_BUMP_PART=patch|minor|major
+#   and play `cram:bump`. It bumps cram.toml and its `version_files`, commits, tags `X.Y.Z` and pushes
+#   with CRAM_PUSH_TOKEN (README: Releasing).
 # - Merge requests and main: build the Nix packages and run the Rust tests.
 # - A tag `X.Y.Z` releases X.Y.Z:
 #     cram:release    the `decoy` binary (packages/generic/decoy/X.Y.Z/decoy-linux-amd64)
 #     npm:publish     the @slopkit/decoy SDK to this project's npm registry
 #     catalog:release a GitLab Release
-#   The tag must equal the version in cram.toml, the crate, packages/decoy and nix/package.nix.
+#   `cram:release` fails before building when the tag differs from cram.toml or a `version_files` entry.
 stages:
   - test
   - release
@@ -24,6 +27,8 @@ include:
       config: cram.toml
       website_project: slopkit/decoy-website
       website_token: CRAM_WEBSITE_TOKEN
+      push_token: CRAM_PUSH_TOKEN
+      tag_format: "{version}"
 
 test:
   stage: test
@@ -37,25 +42,10 @@ test:
     - nix --extra-experimental-features 'nix-command flakes' build --no-link .#decoy .#decoy-sdk
     - nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#devenv -c devenv shell -- cargo test --locked
 
-version-check:
-  stage: test
-  tags: [nix]
-  rules:
-    - if: $CI_COMMIT_TAG
-  script:
-    - set -euo pipefail
-    - |
-      want="$CI_COMMIT_TAG"
-      for f in cram.toml crates/decoy/Cargo.toml; do
-        grep -q "^version *= *\"$want\"" "$f" || { echo "$f does not say version $want" >&2; exit 1; }
-      done
-      grep -q "\"version\": \"$want\"" packages/decoy/package.json || { echo "packages/decoy/package.json is not $want" >&2; exit 1; }
-      grep -q "version = \"$want\";" nix/package.nix || { echo "nix/package.nix does not say version $want" >&2; exit 1; }
-
 npm:publish:
   stage: release
   tags: [nix]
-  needs: [version-check]
+  needs: [cram:release]
   rules:
     - if: $CI_COMMIT_TAG
   script:
@@ -79,7 +69,7 @@ catalog:release:
   stage: release
   image: registry.gitlab.com/gitlab-org/cli:latest
   tags: [kubernetes, k8s]
-  needs: [version-check, cram:release, npm:publish]
+  needs: [cram:release, npm:publish]
   rules:
     - if: $CI_COMMIT_TAG
   script:
