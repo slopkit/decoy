@@ -26,7 +26,27 @@ Other flags: `--dns-answer` (what Intercepted Hosts resolve to, default `127.0.0
 
 ## Nix and releases
 
-`nix build .#decoy` builds the CLI and `nix build .#decoy-sdk` the `@slopkit/decoy` package (`$out/lib/node_modules/@slopkit/decoy`). [`nix/package.nix`](nix/package.nix) is `callPackage`-able, so other repos (the Rig `decoy` layer) build both from a checkout without evaluating the flake. A tag `X.Y.Z` releases a self-extracting `decoy` binary through the `slopkit/cram` release component ([`cram.toml`](cram.toml)) and publishes `@slopkit/decoy` to this project's npm registry ([`.gitlab-ci.yml`](.gitlab-ci.yml)). The version in `cram.toml`, `crates/decoy/Cargo.toml`, `packages/decoy/package.json` and `nix/package.nix` must equal the tag; the `version-check` job fails otherwise.
+`nix build .#decoy` builds the CLI and `nix build .#decoy-sdk` the `@slopkit/decoy` package (`$out/lib/node_modules/@slopkit/decoy`). [`nix/package.nix`](nix/package.nix) is `callPackage`-able, so other repos (the Rig `decoy` layer) build both from a checkout without evaluating the flake. A tag `X.Y.Z` releases a self-extracting `decoy` binary through the `slopkit/cram` release component ([`cram.toml`](cram.toml)) and publishes `@slopkit/decoy` to this project's npm registry ([`.gitlab-ci.yml`](.gitlab-ci.yml)). See [Releasing](#releasing).
+
+## Releasing
+
+A release is one manual pipeline run; nothing is edited by hand.
+
+1. Run a pipeline on `main` with `CRAM_BUMP_PART` set to `patch`, `minor` or `major`: Build → Pipelines → Run pipeline (branch `main`, variable `CRAM_BUMP_PART`), or `glab ci run -b main --variables CRAM_BUMP_PART:minor`.
+2. Play the manual `cram:bump` job in that pipeline.
+
+`cram:bump` (from the [`slopkit/cram` release component](https://gitlab.techtailors.net/slopkit/cram)) runs `cram bump decoy <part>`, which rewrites `version` in `cram.toml` and in every `version_files` entry together:
+
+- `Cargo.lock`
+- `crates/decoy/Cargo.toml`
+- `packages/decoy/package.json`
+- `nix/package.nix`
+
+It commits the result as `decoy X.Y.Z`, tags that commit `X.Y.Z` and pushes both to `main` with the `CRAM_PUSH_TOKEN` CI variable (a protected, masked project access token named `cram-bump`, role Maintainer, scope `write_repository`, expires 2027-12-01; create a new one before then). If any listed file does not carry the current version, the bump writes nothing and the job lists the offenders.
+
+The tag pipeline then releases `X.Y.Z`: `cram:release` first runs `cram version check decoy --expect "$CI_COMMIT_TAG"` and fails before building if `cram.toml` or a `version_files` entry disagrees with the tag, then builds and publishes the `decoy` binary, `npm:publish` pushes `@slopkit/decoy` to the npm registry (once `cram:release` has passed its check; it skips a version that is already published) and `catalog:release` creates the GitLab Release.
+
+To add a file that carries the release version, list it in `version_files` in [`cram.toml`](cram.toml). To check locally: `cram bump decoy patch` then `git diff`, and `cram version check decoy`.
 
 ## The short way: `decoy run`
 
