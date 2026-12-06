@@ -4,5 +4,5 @@ members = ["crates/decoy"]
 
 [workspace.package]
 edition = "2024"
-license = "MIT"
+license = "EUPL-1.2"
 publish = false

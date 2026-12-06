@@ -2,7 +2,7 @@
   "name": "@slopkit/decoy",
   "version": "0.1.0",
   "description": "Handler SDK and Rule Host for SlopKit Decoy",
-  "license": "MIT",
+  "license": "EUPL-1.2",
   "type": "module",
   "main": "./index.js",
   "types": "./index.d.ts",
