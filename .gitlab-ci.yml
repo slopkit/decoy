@@ -26,6 +26,7 @@ include:
       app: decoy
       config: cram.toml
       website_project: slopkit/decoy-website
+      website_root: public
       website_token: CRAM_WEBSITE_TOKEN
       push_token: CRAM_PUSH_TOKEN
       tag_format: "{version}"
