@@ -1,0 +1,11 @@
+# SlopKit Hunt end-to-end Scenarios for this project. README.md next to this
+# file says how to run them; Steps read the environment from HUNT_BASE_URL.
+features = "features"
+steps = ["steps/**/*.ts"]
+runtime = ["node"]
+
+[server]
+# The hosted Hunt service: Baseline images, runs and the Experience Map
+# (slopkit/hunt docs/hosted.md). The token is read from HUNT_TOKEN.
+url = "https://hunt-server.slopkit.dev"
+project = "decoy"
