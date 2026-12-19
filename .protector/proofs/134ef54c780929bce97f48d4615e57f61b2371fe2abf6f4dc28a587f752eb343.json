@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "kind": "engine",
+  "policy": "cargo-deny/yanked",
+  "backend": "cargo-deny",
+  "subject": "Cargo.toml",
+  "scope": {
+    "kind": "global",
+    "hash": "81973a1809c415219e21f91def81ed63e75fbfcf3600114fedda7b6c6b171bdb",
+    "unaudited": false
+  },
+  "verdict": "warn",
+  "message": "detected yanked crate (try `cargo update -p pin-project-lite`) (crate pin-project-lite@0.2.18)",
+  "tool": {
+    "name": "cargo-deny",
+    "version": "cargo-deny 0.22.3"
+  },
+  "config_hash": "0d0dfd7a5ecda2fccb256f0c2a2e65c207c3b802067fa59bb33ea569ada25338",
+  "created_at": "2026-12-19T20:12:56.791742318Z"
+}

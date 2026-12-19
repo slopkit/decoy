@@ -4,3 +4,9 @@
 /.devenv.flake.nix
 /.direnv/
 node_modules/
+
+# Protector: generated, never committed. Committed: .protector/stack.nix,
+# flake.nix, flake.lock, metrics/ and proofs/.
+/.protector/build
+/.protector/cache
+/.protector/reports
