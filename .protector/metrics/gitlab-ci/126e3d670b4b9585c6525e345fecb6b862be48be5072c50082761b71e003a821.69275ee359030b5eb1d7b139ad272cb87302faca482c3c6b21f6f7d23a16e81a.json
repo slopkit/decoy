@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "backend": "gitlab-ci",
+  "state": "69275ee359030b5eb1d7b139ad272cb87302faca482c3c6b21f6f7d23a16e81a",
+  "commit": null,
+  "measurements": [
+    {
+      "policy": "huge_scripts",
+      "subject": ".gitlab-ci.yml",
+      "metric": "script-bytes",
+      "value": 221.0,
+      "unit": "bytes"
+    },
+    {
+      "policy": "large_scripts",
+      "subject": ".gitlab-ci.yml",
+      "metric": "script-lines",
+      "value": 3.0,
+      "unit": "lines"
+    },
+    {
+      "policy": "long_jobs",
+      "subject": ".gitlab-ci.yml",
+      "metric": "script-commands",
+      "value": 3.0,
+      "unit": "commands"
+    }
+  ],
+  "files": []
+}

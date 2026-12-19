@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "kind": "engine",
+  "policy": "cargo-deny/yanked",
+  "backend": "cargo-deny",
+  "subject": "Cargo.lock",
+  "scope": {
+    "kind": "global",
+    "hash": "c361f769248a30ea4d03ee1a09a54ae0e0a1e2b97f29a55c5550d761b71650f3",
+    "unaudited": false
+  },
+  "verdict": "pass",
+  "tool": {
+    "name": "cargo-deny",
+    "version": "cargo-deny 0.22.3"
+  },
+  "config_hash": "0d0dfd7a5ecda2fccb256f0c2a2e65c207c3b802067fa59bb33ea569ada25338",
+  "created_at": "2026-12-19T20:12:56.791732610Z"
+}

@@ -9,8 +9,11 @@
 #     cram:gitlab-release a GitLab Release
 #   `cram:release` fails before building when the tag differs from cram.toml or a `version_files` entry.
 stages:
+  - sync
+  - check
   - test
   - release
+  - maintenance
 
 workflow:
   rules:
@@ -28,6 +31,21 @@ default:
     when: [runner_system_failure, scheduler_failure]
 
 include:
+  # Run the Protector build `.protector/stack.nix` pins: bump its protector
+  # `rev` and `version` here together, to a short SHA published under
+  # `packages/generic/protector`.
+  - component: $CI_SERVER_FQDN/slopkit/protector/check@main
+    inputs:
+      stage: check
+      gate: ci
+      version: "540841b1"
+  - project: "slopkit/agency"
+    ref: "main"
+    file: "/templates/gitlab-ci/agentic.yml"
+    inputs:
+      node_image: "node:26"
+      agency_ref: "main"
+      agency_project: "slopkit/agency"
   - component: $CI_SERVER_FQDN/slopkit/cram/release@main
     inputs:
       app: decoy
@@ -53,3 +71,9 @@ test:
     - set -euo pipefail
     - nix --extra-experimental-features 'nix-command flakes' build --no-link .#decoy .#decoy-sdk
     - nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#devenv -c devenv shell -- cargo test --locked
+
+# Run Protector's check on the Nix runner, as slopkit/cram does: the Execution
+# Shell is substituted from cache.slopkit.dev, which other runners cannot use.
+protector:check:
+  tags:
+    - nix

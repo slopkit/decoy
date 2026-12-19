@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "kind": "engine",
+  "policy": "cargo-deny/unattributed",
+  "backend": "cargo-deny",
+  "subject": "Cargo.toml",
+  "scope": {
+    "kind": "local",
+    "hash": "148d083b11b2e7b41f9870d4923c9fa2ca87580e393fb5c65230ff14fdfef6c0",
+    "unaudited": false
+  },
+  "verdict": "violation",
+  "message": "failed to satisfy license requirements (crate dragonbox_ecma@0.1.12)",
+  "tool": {
+    "name": "cargo-deny",
+    "version": "cargo-deny 0.22.3"
+  },
+  "config_hash": "0d0dfd7a5ecda2fccb256f0c2a2e65c207c3b802067fa59bb33ea569ada25338",
+  "created_at": "2026-12-19T20:12:56.791745625Z"
+}
