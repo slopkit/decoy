@@ -1,0 +1,5 @@
+# SlopKit Hunt end-to-end Scenarios for this project. README.md next to this
+# file says how to run them; Steps read the environment from HUNT_BASE_URL.
+features = "features"
+steps = ["steps/**/*.ts"]
+runtime = ["node"]
