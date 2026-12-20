@@ -1865,7 +1865,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 [[package]]
 name = "slopkit-analytics"
 version = "0.3.0"
-source = "git+https://gitlab.techtailors.net/slopkit/analytics.git?rev=0fdc15dcfabe3183bbacf79993bd9753adf7a60b#0fdc15dcfabe3183bbacf79993bd9753adf7a60b"
+source = "git+https://gitlab.techtailors.net/slopkit/analytics.git?rev=bc9201af5b1c893bb1513f9d08cc066f339bb0fb#bc9201af5b1c893bb1513f9d08cc066f339bb0fb"
 dependencies = [
  "reqwest",
  "rustls",

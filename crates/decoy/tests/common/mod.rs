@@ -32,6 +32,8 @@ static PROVIDER: Once = Once::new();
 
 pub fn install_crypto_provider() {
     PROVIDER.call_once(|| {
+        // rustls 0.23.48 deprecates ring's provider (no post-quantum key exchange); SlopKit stays on ring by choice.
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
     });
 }
@@ -66,6 +68,8 @@ async fn start_origin(dir: &std::path::Path) -> Origin {
         CertificateParams::new(vec!["api.stripe.test".to_owned(), "localhost".to_owned()]).unwrap();
     let leaf = leaf_params.signed_by(&leaf_key, &issuer).unwrap();
 
+    // rustls 0.23.48 deprecates ring's provider (no post-quantum key exchange); SlopKit stays on ring by choice.
+    #[allow(deprecated)]
     let mut config = rustls::ServerConfig::builder_with_provider(Arc::new(
         rustls::crypto::ring::default_provider(),
     ))
