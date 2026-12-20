@@ -210,6 +210,7 @@ fn parse_intercept(spec: &str) -> Result<(String, UnmatchedPolicy)> {
 }
 
 fn main() {
+    slopkit_analytics::ensure_crypto_provider();
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()

@@ -1,7 +1,7 @@
 # The `decoy` CLI and the @slopkit/decoy SDK. `callPackage`-able on its own, so
 # other repos (the Rig `decoy` layer) can build them from a checkout of this one
 # without evaluating its flake.
-{ lib, rustPlatform, stdenvNoCC, pkg-config, aws-lc }:
+{ lib, rustPlatform, stdenvNoCC }:
 let
   root = ../.;
   # The Rust workspace, and the Rule Host script it embeds with include_str!.
@@ -24,13 +24,9 @@ in
     cargoLock = {
       lockFile = root + "/Cargo.lock";
       # Git dependencies need their source hash.
-      outputHashes."slopkit-analytics-0.2.0" = "sha256-c2vconeD6BWZQ5ZM8WFIj6Yro6br4h87t8v43iEOdnU=";
+      outputHashes."slopkit-analytics-0.3.0" = "sha256-VAQjdcwUf68yPNUncWU/3v6Pv26u7EBR/np78qaatFk=";
     };
     cargoBuildFlags = [ "--package" "decoy" ];
-    # The telemetry client's TLS stack (reqwest, aws-lc-sys) links the system
-    # AWS-LC instead of building its vendored copy.
-    nativeBuildInputs = [ pkg-config ];
-    buildInputs = [ aws-lc ];
     # The tests start Decoy, fake origins and Rule Hosts (node, bun, deno); run
     # them in the dev shell (`cargo test`), not in the sandbox.
     doCheck = false;

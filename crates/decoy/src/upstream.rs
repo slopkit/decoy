@@ -11,6 +11,7 @@ use http::{HeaderMap, HeaderName, Method, StatusCode, header};
 use http_body_util::{BodyExt, Full};
 use hyper_util::rt::TokioIo;
 use rustls::pki_types::ServerName;
+use rustls_platform_verifier::Verifier;
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 
@@ -46,33 +47,42 @@ pub struct UpstreamResponse {
 }
 
 impl Upstream {
-    /// `extra_roots` are PEM files added to the platform trust store, for origins behind a
-    /// private CA.
+    /// `extra_roots` are PEM files trusted on top of the platform verifier, for origins behind
+    /// a private CA.
     pub fn new(
         dns: SocketAddr,
         timeout: Duration,
         extra_roots: &[std::path::PathBuf],
     ) -> Result<Self> {
+        // Checked here, so a bad --upstream-ca file fails as it always did.
+        let mut extra = Vec::new();
         let mut roots = rustls::RootCertStore::empty();
-        let native = rustls_native_certs::load_native_certs();
-        let (added, _ignored) = roots.add_parsable_certificates(native.certs);
-        if added == 0 {
-            tracing::warn!(
-                "no platform root certificates found; passthrough to public HTTPS hosts will fail unless --upstream-ca is given"
-            );
-        }
         for path in extra_roots {
             let pem = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
             for cert in rustls_pemfile::certs(&mut pem.as_slice()) {
-                roots.add(cert.with_context(|| format!("parsing {}", path.display()))?)?;
+                let cert = cert.with_context(|| format!("parsing {}", path.display()))?;
+                roots.add(cert.clone())?;
+                extra.push(cert);
             }
         }
-        let mut config = rustls::ClientConfig::builder_with_provider(Arc::new(
-            rustls::crypto::ring::default_provider(),
-        ))
-        .with_safe_default_protocol_versions()?
-        .with_root_certificates(roots)
-        .with_no_client_auth();
+        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let builder = rustls::ClientConfig::builder_with_provider(provider.clone())
+            .with_safe_default_protocol_versions()?;
+        let mut config = match Verifier::new_with_extra_roots(extra, provider) {
+            Ok(verifier) => builder
+                .dangerous()
+                .with_custom_certificate_verifier(Arc::new(verifier))
+                .with_no_client_auth(),
+            // Only on Linux and the BSDs, when the system has no CA bundle and no
+            // --upstream-ca was given. Decoy still serves its Rules; passthrough to HTTPS
+            // hosts fails until there is one.
+            Err(e) => {
+                tracing::warn!(
+                    "no platform root certificates found ({e}); passthrough to public HTTPS hosts will fail unless --upstream-ca is given"
+                );
+                builder.with_root_certificates(roots).with_no_client_auth()
+            }
+        };
         config.alpn_protocols = vec![b"http/1.1".to_vec()];
         Ok(Upstream {
             dns,
@@ -210,5 +220,42 @@ pub fn strip_hop_by_hop(headers: &mut HeaderMap) {
         "upgrade",
     ] {
         headers.remove(name);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn new(extra_roots: &[std::path::PathBuf]) -> Result<Upstream> {
+        Upstream::new(
+            "127.0.0.1:53".parse().unwrap(),
+            Duration::from_secs(1),
+            extra_roots,
+        )
+    }
+
+    #[test]
+    fn a_valid_upstream_ca_is_accepted() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("ca.pem");
+        let key = rcgen::KeyPair::generate().unwrap();
+        let mut params = rcgen::CertificateParams::new(Vec::<String>::new()).unwrap();
+        params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
+        std::fs::write(&path, params.self_signed(&key).unwrap().pem()).unwrap();
+        new(&[path]).unwrap();
+    }
+
+    #[test]
+    fn a_broken_upstream_ca_fails_startup() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("ca.pem");
+        std::fs::write(
+            &path,
+            "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n",
+        )
+        .unwrap();
+        assert!(new(&[path]).is_err());
+        assert!(new(&[dir.path().join("missing.pem")]).is_err());
     }
 }
