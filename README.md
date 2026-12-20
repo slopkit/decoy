@@ -54,6 +54,15 @@ The call never leaves the machine. `curl http://127.0.0.1:7411/calls` returns th
 
 Pre-alpha. Rules, hosts and the journal live in memory; only the CA persists. The control API has no authentication, so keep it on localhost.
 
+## Telemetry
+
+Each `decoy` command sends one anonymous usage event to [SlopKit Analytics](https://analytics.slopkit.dev). The first run prints a notice.
+
+- Collected: an anonymous installation ID, the command name (such as `ca export`), exit code, duration, Decoy version, OS and architecture, and whether it ran in CI.
+- Never collected: arguments, paths, file contents, environment variables, tokens or secrets, user identity, or anything Decoy intercepts.
+
+Turn it off with `decoy analytics off`, or set `DO_NOT_TRACK=1` or `SLOPKIT_ANALYTICS=off`. `decoy analytics` prints the current setting.
+
 ## License
 
 [EUPL-1.2](LICENSE)

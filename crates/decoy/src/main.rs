@@ -7,6 +7,25 @@ use clap::{Args, Parser, Subcommand};
 use decoy::config::{self, Config};
 use decoy::model::UnmatchedPolicy;
 use decoy::setup;
+use slopkit_analytics::cli::{CliTelemetry, command_path};
+
+/// Public write key for the hosted SlopKit Analytics collector.
+const ANALYTICS_WRITE_KEY: &str = "sk_6740c26539eaf391f80516df050c67942dfa337077a076b1";
+
+/// Every command path telemetry may report. Arguments never leave the machine.
+const KNOWN_PATHS: &[&str] = &[
+    "serve",
+    "ca",
+    "ca export",
+    "ca path",
+    "ca bundle",
+    "run",
+    "setup",
+    "setup browser",
+    "setup docker",
+    "setup kubernetes",
+    "analytics",
+];
 
 /// SlopKit Decoy: a DNS server and HTTP(S) proxy that answers third-party traffic with Rules
 /// registered at runtime.
@@ -41,6 +60,11 @@ enum Command {
     /// Print or write configuration that points clients at Decoy.
     #[command(subcommand)]
     Setup(SetupCommand),
+    /// Show or change anonymous usage telemetry.
+    Analytics {
+        #[arg(value_parser = ["on", "off"])]
+        action: Option<String>,
+    },
 }
 
 #[derive(Args)]
@@ -185,8 +209,7 @@ fn parse_intercept(spec: &str) -> Result<(String, UnmatchedPolicy)> {
     Ok((host.to_owned(), policy))
 }
 
-#[tokio::main]
-async fn main() -> Result<()> {
+fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -194,7 +217,61 @@ async fn main() -> Result<()> {
         )
         .with_writer(std::io::stderr)
         .init();
-    let cli = Cli::parse();
+    let telemetry = CliTelemetry::new("decoy", env!("CARGO_PKG_VERSION"), ANALYTICS_WRITE_KEY);
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let command = command_path(&without_option_values(&args), KNOWN_PATHS);
+    let code = telemetry.run(&args, &command, || run_cli(&telemetry));
+    std::process::exit(code);
+}
+
+/// `args` without the values of options that can come before the subcommand
+/// (`--state-dir <dir>`), so `command_path` sees the subcommand words.
+fn without_option_values(args: &[String]) -> Vec<String> {
+    let mut kept = Vec::with_capacity(args.len());
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if arg == "--" {
+            break;
+        }
+        if arg == "--state-dir" {
+            iter.next();
+            continue;
+        }
+        kept.push(arg.clone());
+    }
+    kept
+}
+
+/// Parse and run one command. Returns the exit code: clap's for usage errors,
+/// 1 with `Error: ...` on stderr for a failed command, as `main() -> Result` did.
+fn run_cli(telemetry: &CliTelemetry) -> i32 {
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(err) => {
+            let _ = err.print();
+            return err.exit_code();
+        }
+    };
+    if let Command::Analytics { action } = &cli.command {
+        return telemetry.command(action.as_deref());
+    }
+    let runtime = match tokio::runtime::Runtime::new() {
+        Ok(runtime) => runtime,
+        Err(err) => {
+            eprintln!("Error: {:?}", anyhow::Error::from(err));
+            return 1;
+        }
+    };
+    match runtime.block_on(dispatch(cli)) {
+        Ok(()) => 0,
+        Err(err) => {
+            eprintln!("Error: {err:?}");
+            1
+        }
+    }
+}
+
+async fn dispatch(cli: Cli) -> Result<()> {
     let state_dir = cli.state_dir.unwrap_or_else(config::default_state_dir);
     match cli.command {
         Command::Ca(command) => {
@@ -219,6 +296,7 @@ async fn main() -> Result<()> {
         } => match setup::run(&command, &proxy, &control, &state_dir)? {},
         Command::Setup(command) => setup_command(command, &state_dir),
         Command::Serve(args) => serve(state_dir, *args).await,
+        Command::Analytics { .. } => unreachable!("handled before the runtime starts"),
     }
 }
 
@@ -247,7 +325,11 @@ async fn serve(state_dir: PathBuf, args: ServeArgs) -> Result<()> {
         journal_capacity: args.journal_capacity,
         max_body: args.max_body,
         journal_body: args.journal_body,
-        rule_host: args.rule_host.split_whitespace().map(str::to_owned).collect(),
+        rule_host: args
+            .rule_host
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect(),
         handler_mode: args.handler_mode,
         intercept,
     };
@@ -347,4 +429,47 @@ fn setup_command(command: SetupCommand, state_dir: &std::path::Path) -> Result<(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(words: &[&str]) -> Vec<String> {
+        words.iter().map(|word| word.to_string()).collect()
+    }
+
+    #[test]
+    fn command_paths_drop_arguments() {
+        let path = |words: &[&str]| command_path(&without_option_values(&args(words)), KNOWN_PATHS);
+        assert_eq!(
+            path(&["--state-dir", "/tmp/x", "ca", "export", "--out", "a.pem"]),
+            "ca export"
+        );
+        assert_eq!(
+            path(&["ca", "export", "--out", "/secret/a.pem"]),
+            "ca export"
+        );
+        assert_eq!(
+            path(&["setup", "docker", "--service", "web"]),
+            "setup docker"
+        );
+        assert_eq!(path(&["serve", "--intercept", "api.stripe.com"]), "serve");
+        assert_eq!(path(&["run", "--", "curl", "https://x"]), "run");
+        assert_eq!(path(&["/some/path"]), "");
+    }
+
+    #[test]
+    fn known_paths_match_the_parser() {
+        use clap::CommandFactory;
+        let cli = Cli::command();
+        for path in KNOWN_PATHS {
+            let mut command = &cli;
+            for word in path.split(' ') {
+                command = command
+                    .find_subcommand(word)
+                    .unwrap_or_else(|| panic!("{path}: no subcommand {word}"));
+            }
+        }
+    }
 }

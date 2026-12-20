@@ -7,6 +7,9 @@
     bun.enable = true;
   };
 
+  # `cargo test` and local runs in the dev shell never send telemetry.
+  env.DO_NOT_TRACK = "1";
+
   packages = with pkgs; [
     curl
     deno

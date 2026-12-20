@@ -24,6 +24,10 @@ workflow:
     - if: $CI_COMMIT_BRANCH
     - if: $CI_COMMIT_TAG
 
+variables:
+  # Tests and CI runs never send SlopKit Analytics telemetry.
+  DO_NOT_TRACK: "1"
+
 default:
   interruptible: true
   retry:

@@ -24,6 +24,7 @@ async fn the_ca_is_persisted_and_exported_identically_everywhere() {
 
     // And the CLI exports the same file; asking for it never needs a running instance.
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_decoy"))
+        .env("DO_NOT_TRACK", "1")
         .args(["--state-dir"])
         .arg(&state_dir)
         .args(["ca", "export"])
@@ -34,6 +35,7 @@ async fn the_ca_is_persisted_and_exported_identically_everywhere() {
 
     let out_file = fx.dir.path().join("exported.pem");
     let status = std::process::Command::new(env!("CARGO_BIN_EXE_decoy"))
+        .env("DO_NOT_TRACK", "1")
         .args(["--state-dir"])
         .arg(&state_dir)
         .args(["ca", "export", "--out"])
