@@ -21,10 +21,8 @@
     { policy = "rustfmt/rustfmt"; subject = "crates/decoy/src/embedded/mod.rs"; digest = "ab7023e58d022838d9abdb7bebad472a1f628f5cfc31ad35ad32810d47e0b89d"; }
     { policy = "rustfmt/rustfmt"; subject = "crates/decoy/src/embedded/transpile.rs"; digest = "9ad2c1d15def7edea40fb6a4654c7d28534973d86125ddaef9820bea5d086a14"; }
     { policy = "rustfmt/rustfmt"; subject = "crates/decoy/src/lib.rs"; digest = "f8450a3898063a656f8617519dfe05f55ce4c340b4e2a6229581a8d467c701c5"; }
-    { policy = "rustfmt/rustfmt"; subject = "crates/decoy/src/main.rs"; digest = "45021ae76e7ebc8c3a12cd24926092dca930d16138983eb7d81c7f0bcba97d8f"; }
     { policy = "rustfmt/rustfmt"; subject = "crates/decoy/src/rule_host.rs"; digest = "c73cc0bb1a96660c1b42785d3885b0fb91a7f769b891b3cba65d8cf8e81ee566"; }
     { policy = "rustfmt/rustfmt"; subject = "crates/decoy/src/setup.rs"; digest = "df9aba29ad58e088934900462b39f029b918833b585affef734f21ff17f2fda1"; }
     { policy = "rustfmt/rustfmt"; subject = "crates/decoy/tests/rule_host.rs"; digest = "27e399b3451e2d6b498240de18c4f53012a9d809c0fb908ded368bd51821f586"; }
-    { policy = "rustfmt/rustfmt"; subject = "crates/decoy/tests/setup_helpers.rs"; digest = "116859bbe44ecbda1b0208d7053050db15283d5478bf93a191bdbe92f63c170d"; }
   ];
 }
