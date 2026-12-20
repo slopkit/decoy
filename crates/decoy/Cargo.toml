@@ -43,7 +43,7 @@ tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring
 tokio-util = "0.7.20"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-slopkit-analytics = { git = "https://gitlab.techtailors.net/slopkit/analytics.git", rev = "24f6b101a1b8722fbb397a86fc3624b8bca062c5", features = ["cli"] }
+slopkit-analytics = { git = "https://gitlab.techtailors.net/slopkit/analytics.git", rev = "86ea07a35ac448f7e4d6a29d684262c18480006b", features = ["cli"] }
 
 [dev-dependencies]
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json", "http2"] }

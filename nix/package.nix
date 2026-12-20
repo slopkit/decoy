@@ -24,7 +24,7 @@ in
     cargoLock = {
       lockFile = root + "/Cargo.lock";
       # Git dependencies need their source hash.
-      outputHashes."slopkit-analytics-0.2.0" = "sha256-w8GvV1uW2EzX3vy4Meig1Y49NgWxzBvVACzT4Z7Oqro=";
+      outputHashes."slopkit-analytics-0.2.0" = "sha256-c2vconeD6BWZQ5ZM8WFIj6Yro6br4h87t8v43iEOdnU=";
     };
     cargoBuildFlags = [ "--package" "decoy" ];
     # The telemetry client's TLS stack (reqwest, aws-lc-sys) links the system

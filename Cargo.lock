@@ -2005,7 +2005,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 [[package]]
 name = "slopkit-analytics"
 version = "0.2.0"
-source = "git+https://gitlab.techtailors.net/slopkit/analytics.git?rev=24f6b101a1b8722fbb397a86fc3624b8bca062c5#24f6b101a1b8722fbb397a86fc3624b8bca062c5"
+source = "git+https://gitlab.techtailors.net/slopkit/analytics.git?rev=86ea07a35ac448f7e4d6a29d684262c18480006b#86ea07a35ac448f7e4d6a29d684262c18480006b"
 dependencies = [
  "reqwest",
  "serde",
