@@ -21,7 +21,11 @@ in
     pname = "decoy";
     version = "0.1.0";
     src = rustSrc;
-    cargoLock.lockFile = root + "/Cargo.lock";
+    cargoLock = {
+      lockFile = root + "/Cargo.lock";
+      # Git dependencies need their source hash.
+      outputHashes."slopkit-analytics-0.3.0" = "sha256-77sCr3NR+OmorebRAmqw7CURmoGWhohATam8jEdLOjM=";
+    };
     cargoBuildFlags = [ "--package" "decoy" ];
     # The tests start Decoy, fake origins and Rule Hosts (node, bun, deno); run
     # them in the dev shell (`cargo test`), not in the sandbox.

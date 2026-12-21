@@ -36,6 +36,7 @@ impl Setup {
         let mut cmd = Command::new(DECOY);
         cmd.arg("--state-dir")
             .arg(&self.state)
+            .env("DO_NOT_TRACK", "1")
             .env_remove("SSL_CERT_FILE")
             .env_remove("HTTPS_PROXY")
             .env_remove("NODE_EXTRA_CA_CERTS");
@@ -68,7 +69,11 @@ async fn run_sets_the_environment_and_a_bundle_with_roots_and_the_decoy_ca() {
         ])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let lines: Vec<String> = String::from_utf8(out.stdout)
         .unwrap()
         .lines()
@@ -79,7 +84,10 @@ async fn run_sets_the_environment_and_a_bundle_with_roots_and_the_decoy_ca() {
     assert_eq!(lines[5], lines[2], "CURL_CA_BUNDLE is the bundle");
     assert!(lines[4].contains("127.0.0.1"));
     let bundle = std::fs::read_to_string(&lines[2]).unwrap();
-    assert!(bundle.contains(s.fx.ca_pem().trim()), "the Decoy CA is in the bundle");
+    assert!(
+        bundle.contains(s.fx.ca_pem().trim()),
+        "the Decoy CA is in the bundle"
+    );
     assert!(
         bundle.matches("BEGIN CERTIFICATE").count() > 2,
         "the bundle holds the public roots too, not the Decoy CA alone"
@@ -102,7 +110,11 @@ async fn curl_through_decoy_run_gets_the_stub() {
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "{text}\n{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{text}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(text.contains("402"), "{text}");
     assert!(text.contains("card_error"), "{text}");
     let calls = s.fx.calls("").await;
@@ -123,8 +135,15 @@ async fn node_fetch_through_decoy_run_gets_the_stub() {
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "{text}\n{}", String::from_utf8_lossy(&out.stderr));
-    assert!(text.contains("402") && text.contains("card_error"), "{text}");
+    assert!(
+        out.status.success(),
+        "{text}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        text.contains("402") && text.contains("card_error"),
+        "{text}"
+    );
     assert_eq!(s.fx.calls("").await.len(), 1);
 }
 
@@ -135,8 +154,15 @@ async fn bun_fetch_through_decoy_run_gets_the_stub() {
     let script = r#"const r = await fetch("https://api.stripe.test/v1/x"); console.log(r.status, await r.text());"#;
     let out = s.run(&["bun", "-e", script]).output().unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "{text}\n{}", String::from_utf8_lossy(&out.stderr));
-    assert!(text.contains("402") && text.contains("card_error"), "{text}");
+    assert!(
+        out.status.success(),
+        "{text}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        text.contains("402") && text.contains("card_error"),
+        "{text}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -153,43 +179,97 @@ async fn browser_docker_and_kubernetes_output() {
 
     let out = s
         .decoy()
-        .args(["setup", "browser", "--control", &control, "--proxy", "http://127.0.0.1:7412"])
+        .args([
+            "setup",
+            "browser",
+            "--control",
+            &control,
+            "--proxy",
+            "http://127.0.0.1:7412",
+        ])
         .output()
         .unwrap();
     let flags = String::from_utf8(out.stdout).unwrap();
-    assert!(flags.contains("--proxy-server=http://127.0.0.1:7412"), "{flags}");
-    assert!(flags.contains("--ignore-certificate-errors-spki-list="), "{flags}");
+    assert!(
+        flags.contains("--proxy-server=http://127.0.0.1:7412"),
+        "{flags}"
+    );
+    assert!(
+        flags.contains("--ignore-certificate-errors-spki-list="),
+        "{flags}"
+    );
 
     let out = s
         .decoy()
-        .args(["setup", "browser", "--control", &control, "--format", "agent-browser"])
+        .args([
+            "setup",
+            "browser",
+            "--control",
+            &control,
+            "--format",
+            "agent-browser",
+        ])
         .output()
         .unwrap();
     let text = String::from_utf8(out.stdout).unwrap();
-    assert!(text.starts_with("--proxy http://127.0.0.1:7412 --ca-cert "), "{text}");
+    assert!(
+        text.starts_with("--proxy http://127.0.0.1:7412 --ca-cert "),
+        "{text}"
+    );
 
     let dir = s.fx.dir.path().join("docker");
     let out = s
         .decoy()
-        .args(["setup", "docker", "--control", &control, "--service", "api", "--service", "web", "--out"])
+        .args([
+            "setup",
+            "docker",
+            "--control",
+            &control,
+            "--service",
+            "api",
+            "--service",
+            "web",
+            "--out",
+        ])
         .arg(&dir)
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let compose = std::fs::read_to_string(dir.join("compose.decoy.yaml")).unwrap();
-    assert!(compose.contains("  api:") && compose.contains("  web:"), "{compose}");
+    assert!(
+        compose.contains("  api:") && compose.contains("  web:"),
+        "{compose}"
+    );
     assert!(compose.contains("HTTPS_PROXY: \"http://host.docker.internal:7412\""));
     assert!(compose.contains("SSL_CERT_FILE: \"/etc/decoy/ca-bundle.pem\""));
     assert!(compose.contains("./ca-bundle.pem:/etc/decoy/ca-bundle.pem:ro"));
-    assert!(std::fs::read_to_string(dir.join("ca-bundle.pem")).unwrap().contains(s.fx.ca_pem().trim()));
+    assert!(
+        std::fs::read_to_string(dir.join("ca-bundle.pem"))
+            .unwrap()
+            .contains(s.fx.ca_pem().trim())
+    );
 
     let out = s
         .decoy()
-        .args(["setup", "kubernetes", "--control", &control, "--namespace", "shop"])
+        .args([
+            "setup",
+            "kubernetes",
+            "--control",
+            &control,
+            "--namespace",
+            "shop",
+        ])
         .output()
         .unwrap();
     let yaml = String::from_utf8(out.stdout).unwrap();
-    assert!(yaml.contains("kind: ConfigMap") && yaml.contains("namespace: shop"), "{yaml}");
+    assert!(
+        yaml.contains("kind: ConfigMap") && yaml.contains("namespace: shop"),
+        "{yaml}"
+    );
     assert!(yaml.contains("name: decoy-ca") && yaml.contains("name: decoy-env"));
     assert!(yaml.contains("HTTPS_PROXY: \"http://decoy.shop.svc:7412\""));
     assert!(yaml.contains("NODE_USE_ENV_PROXY: \"1\""));

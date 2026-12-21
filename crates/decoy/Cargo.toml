@@ -30,6 +30,7 @@ rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pe
 rquickjs = { version = "0.15.0", features = ["loader"] }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-native-certs = "0.8.5"
+rustls-platform-verifier = "0.7.1"
 rustls-pemfile = "2.2.0"
 ring = "0.17.14"
 x509-parser = "0.18.1"
@@ -43,6 +44,7 @@ tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring
 tokio-util = "0.7.20"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+slopkit-analytics = { git = "https://gitlab.techtailors.net/slopkit/analytics.git", rev = "bc9201af5b1c893bb1513f9d08cc066f339bb0fb", features = ["cli"] }
 
 [dev-dependencies]
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json", "http2"] }

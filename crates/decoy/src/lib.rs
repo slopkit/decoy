@@ -64,6 +64,8 @@ impl Decoy {
         }
         let cancel = CancellationToken::new();
 
+        // rustls 0.23.48 deprecates ring's provider (no post-quantum key exchange); SlopKit stays on ring by choice.
+        #[allow(deprecated)]
         let mut tls_config = rustls::ServerConfig::builder_with_provider(Arc::new(
             rustls::crypto::ring::default_provider(),
         ))
