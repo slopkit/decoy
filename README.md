@@ -15,7 +15,7 @@ Requires Linux on x86-64 and `curl`. The release binary is self-extracting and n
 ```console
 $ curl -fsSL https://decoy.slopkit.dev/install.sh | sh
 $ decoy --version
-decoy 0.1.0
+decoy 0.2.0
 ```
 
 The script installs to `~/.local/bin`. `decoy update` moves to the newest stable release.
