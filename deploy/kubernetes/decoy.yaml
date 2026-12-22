@@ -1,0 +1,63 @@
+# Decoy in a cluster, next to the product it answers for. Set the namespace and an image that
+# holds the `decoy` binary, then give the product's pods the ConfigMaps of `decoy setup kubernetes`
+# (docs/setup-helpers.md).
+#
+# The control API has no authentication, so it listens on the pod's loopback only: reach it with
+#   kubectl -n shop port-forward deploy/decoy 7411
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: decoy
+  namespace: shop
+  labels: { app.kubernetes.io/name: decoy }
+spec:
+  replicas: 1 # Rules, the Call Journal and the CA live in this one pod
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/name: decoy }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: decoy }
+    spec:
+      containers:
+        - name: decoy
+          image: decoy:latest
+          imagePullPolicy: IfNotPresent
+          args:
+            - --state-dir=/state
+            - serve
+            - --proxy-listen=0.0.0.0:7412
+            - --no-dns
+            - --no-tls
+          env:
+            - { name: DO_NOT_TRACK, value: "1" }
+          ports:
+            - { name: proxy, containerPort: 7412 }
+          readinessProbe:
+            tcpSocket: { port: proxy }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+            seccompProfile: { type: RuntimeDefault }
+          volumeMounts:
+            - { name: state, mountPath: /state }
+      securityContext:
+        fsGroup: 65532
+      volumes:
+        # The CA is made here. With an emptyDir a new pod has a new CA: run `decoy setup kubernetes`
+        # again, or use a PersistentVolumeClaim.
+        - name: state
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: decoy
+  namespace: shop
+spec:
+  selector: { app.kubernetes.io/name: decoy }
+  ports:
+    - { name: proxy, port: 7412, targetPort: proxy }

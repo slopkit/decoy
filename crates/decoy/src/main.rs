@@ -93,6 +93,10 @@ enum SetupCommand {
         /// Compose services to configure. Repeatable.
         #[arg(long = "service", default_value = "app")]
         services: Vec<String>,
+        /// Hosts the services call without Decoy, such as the other services of the stack, which
+        /// Decoy cannot resolve from outside. Repeatable, or separated by commas.
+        #[arg(long, value_delimiter = ',')]
+        no_proxy: Vec<String>,
         /// Directory for the generated files.
         #[arg(long, default_value = "decoy-docker")]
         out: PathBuf,
@@ -106,6 +110,9 @@ enum SetupCommand {
         /// Name prefix of the ConfigMaps.
         #[arg(long, default_value = "decoy")]
         name: String,
+        /// Hosts the pods call without Decoy. Repeatable, or separated by commas.
+        #[arg(long, value_delimiter = ',')]
+        no_proxy: Vec<String>,
     },
 }
 
@@ -387,6 +394,7 @@ fn setup_command(command: SetupCommand, state_dir: &std::path::Path) -> Result<(
         SetupCommand::Docker {
             target,
             services,
+            no_proxy,
             out,
         } => {
             let ca_pem = setup::load_ca_pem(Some(&target.control), state_dir)?;
@@ -395,13 +403,20 @@ fn setup_command(command: SetupCommand, state_dir: &std::path::Path) -> Result<(
             let (bundle, source) = setup::write_bundle(state_dir, &ca_pem)?;
             std::fs::copy(&bundle, out.join("ca-bundle.pem"))?;
             let proxy = proxy_of(&target, "host.docker.internal");
+            let direct = [services.as_slice(), no_proxy.as_slice()].concat();
             std::fs::write(
                 out.join("compose.decoy.yaml"),
-                setup::compose_override(&proxy, &services, "/etc/decoy"),
+                setup::compose_override(
+                    &proxy,
+                    &services,
+                    Some(&direct.join(",")),
+                    &out.canonicalize()?,
+                    "/etc/decoy",
+                ),
             )?;
             eprintln!("decoy: public roots from {source}");
             println!(
-                "wrote {0}/compose.decoy.yaml, ca.pem and ca-bundle.pem\nrun: docker compose -f compose.yaml -f {0}/compose.decoy.yaml up\nstart Decoy with: decoy serve --proxy-listen 0.0.0.0:7412",
+                "wrote {0}/compose.decoy.yaml, ca.pem and ca-bundle.pem\nrun: docker compose -f compose.yaml -f {0}/compose.decoy.yaml up\nstart Decoy with: decoy serve --proxy-listen 0.0.0.0:7412\nservices that these call by name must be listed too: --no-proxy db,cache",
                 out.display()
             );
         }
@@ -409,6 +424,7 @@ fn setup_command(command: SetupCommand, state_dir: &std::path::Path) -> Result<(
             target,
             namespace,
             name,
+            no_proxy,
         } => {
             let ca_pem = setup::load_ca_pem(Some(&target.control), state_dir)?;
             let (bundle, source) = setup::write_bundle(state_dir, &ca_pem)?;
@@ -423,6 +439,7 @@ fn setup_command(command: SetupCommand, state_dir: &std::path::Path) -> Result<(
                     &proxy,
                     &namespace,
                     &name,
+                    Some(&no_proxy.join(",")),
                     &ca_pem,
                     &std::fs::read_to_string(bundle)?
                 )

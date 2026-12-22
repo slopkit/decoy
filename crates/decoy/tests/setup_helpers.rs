@@ -229,6 +229,8 @@ async fn browser_docker_and_kubernetes_output() {
             "api",
             "--service",
             "web",
+            "--no-proxy",
+            "db,cache",
             "--out",
         ])
         .arg(&dir)
@@ -246,7 +248,16 @@ async fn browser_docker_and_kubernetes_output() {
     );
     assert!(compose.contains("HTTPS_PROXY: \"http://host.docker.internal:7412\""));
     assert!(compose.contains("SSL_CERT_FILE: \"/etc/decoy/ca-bundle.pem\""));
-    assert!(compose.contains("./ca-bundle.pem:/etc/decoy/ca-bundle.pem:ro"));
+    // Absolute: Compose resolves relative paths against the directory of the first `-f` file.
+    let source = dir.canonicalize().unwrap().join("ca-bundle.pem");
+    assert!(
+        compose.contains(&format!(
+            "source: \"{}\", target: /etc/decoy/ca-bundle.pem",
+            source.display()
+        )),
+        "{compose}"
+    );
+    assert!(compose.contains("NO_PROXY: \"api,web,db,cache,localhost,127.0.0.1,::1\""));
     assert!(
         std::fs::read_to_string(dir.join("ca-bundle.pem"))
             .unwrap()
