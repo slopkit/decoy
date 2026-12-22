@@ -35,6 +35,8 @@ default:
     when: [runner_system_failure, scheduler_failure]
 
 include:
+  # AGENTS.md, CLAUDE.md and Agent Skills lint (slopkit/skills, templates/agent-docs).
+  - component: $CI_SERVER_FQDN/slopkit/skills/agent-docs@main
   # Run the Protector build `.protector/stack.nix` pins: bump its protector
   # `rev` and `version` here together, to a short SHA published under
   # `packages/generic/protector`.
