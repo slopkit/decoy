@@ -19,7 +19,7 @@ in
   # The CLI: `decoy serve`, `decoy run`, `decoy ca`...
   decoy = rustPlatform.buildRustPackage {
     pname = "decoy";
-    version = "0.1.0";
+    version = "0.2.0";
     src = rustSrc;
     cargoLock = {
       lockFile = root + "/Cargo.lock";
@@ -43,7 +43,7 @@ in
   # dependencies, so there is nothing to build.
   decoy-sdk = stdenvNoCC.mkDerivation {
     pname = "slopkit-decoy-sdk";
-    version = "0.1.0";
+    version = "0.2.0";
     src = lib.fileset.toSource {
       root = root + "/packages/decoy";
       fileset = root + "/packages/decoy";
