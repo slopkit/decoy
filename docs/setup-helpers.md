@@ -39,11 +39,13 @@ Chromium flags: `--proxy-server`, `--proxy-bypass-list=<-loopback>` (so localhos
 
 ```bash
 decoy serve --proxy-listen 0.0.0.0:7412          # reachable from containers
-decoy setup docker --service api --service web --out decoy-docker
+decoy setup docker --service api --service web --no-proxy db,cache --out decoy-docker
 docker compose -f compose.yaml -f decoy-docker/compose.decoy.yaml up
 ```
 
-Writes `ca.pem`, `ca-bundle.pem` and `compose.decoy.yaml` into `--out`. The override gives each named service the proxy environment (default proxy `http://host.docker.internal:7412`, change with `--proxy`), mounts the two files read-only at `/etc/decoy/` and adds `host.docker.internal:host-gateway` so the name resolves on Linux.
+Writes `ca.pem`, `ca-bundle.pem` and `compose.decoy.yaml` into `--out`. The override gives each named service the proxy environment (default proxy `http://host.docker.internal:7412`, change with `--proxy`), mounts the two files read-only at `/etc/decoy/` and adds `host.docker.internal:host-gateway` so the name resolves on Linux. The mounts have absolute paths, so generate the files on the machine that runs Compose.
+
+Decoy runs outside the Compose network and cannot resolve the names of its services. The services you name with `--service` call each other directly; list the others they call over HTTP with `--no-proxy`.
 
 ## `decoy setup kubernetes`
 
@@ -51,4 +53,19 @@ Writes `ca.pem`, `ca-bundle.pem` and `compose.decoy.yaml` into `--out`. The over
 decoy setup kubernetes --namespace shop --proxy http://decoy.shop.svc:7412 | kubectl apply -f -
 ```
 
-Prints two ConfigMaps: `decoy-ca` (`ca.pem`, `ca-bundle.pem`) and `decoy-env` (the variables, with paths under `/etc/decoy`). The header comment shows the `envFrom` and volume to add to a pod spec. Running Decoy itself in the cluster (a Deployment and Service for the proxy and control ports, with the CA persisted on a volume so it matches the ConfigMap) is up to the deployment; the proxy URL is the only link. The ConfigMap limit is 1 MiB; a bundle of public roots is about 200 KB.
+Prints two ConfigMaps: `decoy-ca` (`ca.pem`, `ca-bundle.pem`) and `decoy-env` (the variables, with paths under `/etc/decoy`). The header comment shows the `envFrom` and volume to add to a pod spec. `--no-proxy` adds hosts that the pods call without Decoy.
+
+[`deploy/kubernetes/decoy.yaml`](../deploy/kubernetes/decoy.yaml) runs Decoy itself in the cluster, with an image that holds the `decoy` binary. Decoy then resolves the cluster's service names, so the pods reach their neighbours through it. Its control API stays on the pod's loopback. Forward it, so that the ConfigMaps carry the CA that this Decoy made:
+
+```bash
+kubectl -n shop port-forward deploy/decoy 7411 &
+decoy setup kubernetes --namespace shop | kubectl apply -f -
+```
+
+The ConfigMap limit is 1 MiB; a bundle of public roots is about 200 KB.
+
+## What was verified
+
+`nix build .#containers-test -L` ([`nix/containers-test.nix`](../nix/containers-test.nix)) runs both against the real things in a NixOS VM: Docker Compose, and k3s with containerd. It needs KVM. In both, a Node product and `curl` in a container get Decoy's answer for an Intercepted Host over TLS, reach a host that is not intercepted with the public roots, and still reach their neighbours. The first run found that the Compose override mounted empty directories in place of the CA files, which is fixed.
+
+Not tried: Docker Desktop, Podman's Compose, and managed clusters.
