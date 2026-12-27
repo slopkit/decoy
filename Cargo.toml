@@ -6,3 +6,10 @@ members = ["crates/decoy"]
 edition = "2024"
 license = "EUPL-1.2"
 publish = false
+
+# Full debug info is most of target/. Panics keep file and line for our own code.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
