@@ -1,5 +1,7 @@
 # Decoy
 
+[![AI:X, written by AI](https://img.shields.io/badge/AI-EXECUTE-grey?style=flat&logoSize=auto&labelColor=13171f)](https://wito.dev/blog/my-ai-philosophy)
+
 Decoy answers calls to third-party APIs, such as `api.stripe.com`, with Rules you register at runtime, and records every call. Applications are not changed.
 
 [![Decoy: stand-ins for third-party APIs](https://decoy.slopkit.dev/og-image.png)](https://decoy.slopkit.dev/)
