@@ -3,7 +3,7 @@
   languages.rust.enable = true;
   languages.javascript = {
     enable = true;
-    package = lib.mkDefault pkgs.nodejs_24;
+    package = lib.mkDefault pkgs.nodejs_26;
     bun.enable = true;
   };
 

@@ -8,7 +8,7 @@
   lib,
   dockerTools,
   decoy,
-  nodejs-slim,
+  nodejs-slim_26,
   curl,
   coreutils,
   writeTextDir,
@@ -35,7 +35,7 @@ let
     name = "test.local/product";
     tag = "local";
     contents = [
-      nodejs-slim
+      nodejs-slim_26
       curl
       coreutils
       product
