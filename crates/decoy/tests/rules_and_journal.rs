@@ -249,6 +249,22 @@ async fn bulk_create_is_all_or_nothing_and_removing_a_host_removes_its_rules() {
         0
     );
 
+    // The second item is not a Rule: `host` has the wrong type.
+    let (status, body) = fx
+        .post(
+            "/rules",
+            json!([
+                { "host": "api.stripe.test", "respond": {} },
+                { "host": 7, "respond": {} }
+            ]),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    assert_eq!(
+        fx.get("/rules").await.1["rules"].as_array().unwrap().len(),
+        0
+    );
+
     let (status, body) = fx
         .post(
             "/rules",
