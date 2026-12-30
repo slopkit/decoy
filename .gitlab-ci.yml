@@ -44,7 +44,7 @@ include:
     inputs:
       stage: check
       gate: ci
-      version: "845e4915"
+      version: "1446341f"
   - project: "slopkit/agency"
     ref: "main"
     file: "/templates/gitlab-ci/agentic.yml"
