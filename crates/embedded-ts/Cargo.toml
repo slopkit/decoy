@@ -1,0 +1,15 @@
+[package]
+name = "embedded-ts"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+# Private, on Pile. Decoy itself uses the folder. See README.md.
+publish = ["slopkit"]
+repository = "https://gitlab.techtailors.net/slopkit/decoy"
+readme = "README.md"
+description = "Runs TypeScript inside a Rust program: swc strips the types, QuickJS runs the rest within limits"
+
+[dependencies]
+rquickjs = { version = "0.15.0", features = ["loader"] }
+swc_core = { version = "85.1.1", features = ["ecma_ast", "ecma_parser", "ecma_codegen", "ecma_transforms_typescript", "ecma_transforms", "ecma_visit", "common"] }
+swc_ts_fast_strip = "62.0.0"

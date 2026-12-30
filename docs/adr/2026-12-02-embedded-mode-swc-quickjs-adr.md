@@ -22,3 +22,7 @@
 - Decoy's binary now links swc and QuickJS. The release binary is about 19 MB.
 - The prelude is not a conformant Fetch implementation. Handlers that depend on exact Fetch edge cases should use the Rule Host.
 - Enums and namespaces compile in Embedded Mode but not under Node's type stripping; Handlers meant for both should avoid them.
+
+## Amendment, 2026-12-30: the runtime is a crate of its own
+
+Crank reads its Workflows, which are TypeScript too, the same way. So stripping, linking, limits and error messages moved to [`crates/embedded-ts`](../../crates/embedded-ts), which hides swc and QuickJS. Decoy keeps what is its own: which imports a Handler may use, the Web API prelude and the wording of its errors. Decoy builds the crate from the folder. Others take it from the private Cargo registry on Pile, so building Decoy needs no token.
