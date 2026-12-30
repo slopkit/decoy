@@ -24,7 +24,7 @@ in
     cargoLock = {
       lockFile = root + "/Cargo.lock";
       # Git dependencies need their source hash.
-      outputHashes."slopkit-analytics-0.3.0" = "sha256-77sCr3NR+OmorebRAmqw7CURmoGWhohATam8jEdLOjM=";
+      outputHashes."slopkit-analytics-0.3.1" = "sha256-4BQd4jjBqKrv/FbV+tPV1hdH/SANthUTe1yLYdNQ9+k=";
     };
     cargoBuildFlags = [ "--package" "decoy" ];
     # The tests start Decoy, fake origins and Rule Hosts (node, bun, deno); run
