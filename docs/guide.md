@@ -26,7 +26,17 @@ Other flags: `--dns-answer` (what Intercepted Hosts resolve to, default `127.0.0
 
 ## Nix and releases
 
-`nix build .#decoy` builds the CLI and `nix build .#decoy-sdk` the `@slopkit/decoy` package (`$out/lib/node_modules/@slopkit/decoy`). [`nix/package.nix`](../nix/package.nix) is `callPackage`-able, so other repos (the Rig `decoy` layer) build both from a checkout without evaluating the flake. A tag `X.Y.Z` releases a self-extracting `decoy` binary through the `slopkit/cram` release component ([`cram.toml`](../cram.toml)) and publishes `@slopkit/decoy` to this project's npm registry ([`.gitlab-ci.yml`](../.gitlab-ci.yml)). See [Releasing](#releasing).
+`nix build .#decoy` builds the CLI and `nix build .#decoy-sdk` the `@slopkit/decoy` package (`$out/lib/node_modules/@slopkit/decoy`). [`nix/package.nix`](../nix/package.nix) is `callPackage`-able, so the Rig layer below and other repos build both from a checkout without evaluating the flake. A tag `X.Y.Z` releases a self-extracting `decoy` binary through the `slopkit/cram` release component ([`cram.toml`](../cram.toml)) and publishes `@slopkit/decoy` to this project's npm registry ([`.gitlab-ci.yml`](../.gitlab-ci.yml)). See [Releasing](#releasing).
+
+### The Rig layer
+
+[`rig/`](../rig/flake.nix) is a [Rig](https://rig.slopkit.dev/) workspace with the layer `decoy`: the CLI, the Handler SDK at `$DECOY_SDK` and the `decoy` skill, which carries this repository's README and docs. It builds from the revision it is read from, so it pins nothing. Another workspace takes it as a flake input:
+
+```nix
+inputs.decoy.url = "git+https://gitlab.techtailors.net/slopkit/decoy?ref=main&dir=rig/layers/decoy";
+```
+
+The CI job `rig:check` builds it with Rig's nixpkgs.
 
 ## Releasing
 
