@@ -337,7 +337,7 @@
     },
   });
   const logger = (level) => (...args) =>
-    g.__decoy_log(level + ": " + args.map((a) => (typeof a === "string" ? a : (() => { try { return JSON.stringify(a); } catch { return String(a); } })())).join(" "));
+    g.__log(level + ": " + args.map((a) => (typeof a === "string" ? a : (() => { try { return JSON.stringify(a); } catch { return String(a); } })())).join(" "));
   define("console", { log: logger("log"), info: logger("info"), debug: logger("debug"), warn: logger("warn"), error: logger("error") });
 
   // Called from Rust: runs the Handler for one request and returns the response as JSON.

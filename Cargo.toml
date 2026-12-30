@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/decoy"]
+members = ["crates/decoy", "crates/embedded-ts"]
 
 [workspace.package]
 edition = "2024"
