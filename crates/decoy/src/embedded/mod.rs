@@ -6,14 +6,14 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
-use embedded_ts::{Fault, Limits, Scripts, Transpiled, transpile};
+use embedded_ts::{Fault, Limits, Scripts, Transpiled, WEB, transpile};
 use serde_json::Value as Json;
 
 use crate::handler::{HandlerError, HandlerRequest};
 use crate::model::CompiledResponse;
 use crate::rule_host::{encode_request, parse_response};
 
-const PRELUDE: &str = include_str!("prelude.js");
+const HANDLE: &str = include_str!("run.js");
 const SDK: &str = include_str!("sdk.js");
 const SDK_NAME: &str = "@slopkit/decoy";
 const RUN: &str = r#"(module, request, env) => {
@@ -62,7 +62,7 @@ impl Embedded {
         let entry = std::path::absolute(entry).map_err(|e| e.to_string())?;
         let entry = normalize(&entry);
         let mut scripts = Scripts::default();
-        scripts.prelude(PRELUDE);
+        scripts.prelude(format!("{WEB}\n{HANDLE}"));
         scripts.add(SDK_NAME, SDK);
         let mut queue = vec![entry.clone()];
         while let Some(path) = queue.pop() {

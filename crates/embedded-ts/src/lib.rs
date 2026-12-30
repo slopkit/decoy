@@ -20,6 +20,10 @@ use rquickjs::{Context, Ctx, Function, Module, Runtime, Value};
 
 pub use transpile::{Transpiled, erase, transpile};
 
+/// A [`Scripts::prelude`] with `Request`, `Response`, `Headers`, `URL`, `TextEncoder`, `atob`,
+/// `crypto.randomUUID`, `console` and the like. Not a complete Fetch: no streams, no timers.
+pub const WEB: &str = include_str!("web.js");
+
 /// Modules as JavaScript, by name, and what their imports mean.
 #[derive(Clone, Debug, Default)]
 pub struct Scripts {

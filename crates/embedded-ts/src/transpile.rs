@@ -76,7 +76,7 @@ pub fn erase(filename: &str, source: &str) -> Result<Transpiled, String> {
         swc_ts_fast_strip::operate(&cm, &handler, source.to_owned(), options)
     });
     let js = stripped
-        .map_err(|e| match refused.0.lock().unwrap().take() {
+        .map_err(|e| match refused.take() {
             Some((Some(at), message)) => {
                 let at = cm.lookup_char_pos(at);
                 format!("{filename}:{}:{}: {message}", at.line, at.col_display + 1)
@@ -96,10 +96,18 @@ pub fn erase(filename: &str, source: &str) -> Result<Transpiled, String> {
 #[derive(Clone, Default)]
 struct Refused(Arc<Mutex<Option<(Option<BytePos>, String)>>>);
 
+impl Refused {
+    fn take(&self) -> Option<(Option<BytePos>, String)> {
+        self.0.lock().ok()?.take()
+    }
+}
+
 impl DiagnosticEmitter for Refused {
     fn emit(&mut self, found: &mut DiagnosticBuilder<'_>) {
         let at = found.span.primary_span().map(|span| span.lo);
-        self.0.lock().unwrap().get_or_insert((at, found.message()));
+        if let Ok(mut first) = self.0.lock() {
+            first.get_or_insert((at, found.message()));
+        }
     }
 }
 
