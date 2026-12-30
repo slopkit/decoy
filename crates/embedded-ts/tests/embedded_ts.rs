@@ -76,3 +76,11 @@ fn an_enum_is_compiled_or_refused_with_its_place() {
             .starts_with("w.ts:1:7: ")
     );
 }
+
+#[test]
+fn has_web_apis_when_asked() {
+    let mut scripts = one("");
+    scripts.prelude(embedded_ts::WEB);
+    let host = "(m, url) => new URL(url).host";
+    assert_eq!(call(&scripts, host, &["https://a.b/c"]), Ok("a.b".into()));
+}

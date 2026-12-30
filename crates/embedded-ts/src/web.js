@@ -1,5 +1,4 @@
-// Web-standard globals for Embedded Mode: just enough for typical Handlers. QuickJS has none of
-// them. Not supported: streams, FormData, Blob, timers, fetch.
+// Web-standard globals: just enough for typical scripts. QuickJS has none of them. Not supported: streams, FormData, Blob, timers, fetch.
 (() => {
   const g = globalThis;
   const define = (name, value) =>
@@ -327,7 +326,7 @@
   // ---- misc ------------------------------------------------------------------------------------
   define("structuredClone", (v) => JSON.parse(JSON.stringify(v)));
   define("crypto", {
-    // Not cryptographically secure: Handlers use this to make test ids.
+    // Not cryptographically secure: for test ids.
     getRandomValues(a) { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); return a; },
     randomUUID() {
       return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -339,25 +338,4 @@
   const logger = (level) => (...args) =>
     g.__log(level + ": " + args.map((a) => (typeof a === "string" ? a : (() => { try { return JSON.stringify(a); } catch { return String(a); } })())).join(" "));
   define("console", { log: logger("log"), info: logger("info"), debug: logger("debug"), warn: logger("warn"), error: logger("error") });
-
-  // Called from Rust: runs the Handler for one request and returns the response as JSON.
-  define("__decoy_run", async (handler, requestJson, envJson) => {
-    if (!handler || typeof handler.fetch !== "function") {
-      throw new Error("the default export must be an object with fetch(request, env)");
-    }
-    const r = JSON.parse(requestJson);
-    const request = new Request(r.url, {
-      method: r.method,
-      headers: r.headers,
-      body: r.bodyBase64 && r.method !== "GET" && r.method !== "HEAD" ? b64decode(r.bodyBase64) : undefined,
-    });
-    const env = { ...(JSON.parse(envJson) ?? {}), decoy: { ruleId: r.ruleId, host: r.host } };
-    const response = await handler.fetch(request, env);
-    if (!(response instanceof Response)) throw new Error("fetch() must return a Response");
-    return JSON.stringify({
-      status: response.status,
-      headers: [...response.headers],
-      bodyBase64: b64encode(response._body ?? new Uint8Array(0)),
-    });
-  });
 })();

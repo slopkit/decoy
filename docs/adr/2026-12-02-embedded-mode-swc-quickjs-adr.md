@@ -25,4 +25,4 @@
 
 ## Amendment, 2026-12-30: the runtime is a crate of its own
 
-Crank reads its Workflows, which are TypeScript too, the same way. So stripping, linking, limits and error messages moved to [`crates/embedded-ts`](../../crates/embedded-ts), which hides swc and QuickJS. Decoy keeps what is its own: which imports a Handler may use, the Web API prelude and the wording of its errors. Decoy builds the crate from the folder. Others take it from the private Cargo registry on Pile, so building Decoy needs no token.
+Crank reads its Workflows, which are TypeScript too, the same way. So stripping, linking, limits, error messages and the Web APIs moved to [`crates/embedded-ts`](../../crates/embedded-ts), which hides swc and QuickJS. Decoy keeps what is its own: which imports a Handler may use, how a request reaches it and the wording of its errors. Decoy builds the crate from the folder. Others take it from the private Cargo registry on Pile, so building Decoy needs no token.
