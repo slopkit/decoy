@@ -26,7 +26,7 @@ Other flags: `--dns-answer` (what Intercepted Hosts resolve to, default `127.0.0
 
 ## Nix and releases
 
-`nix build .#decoy` builds the CLI and `nix build .#decoy-sdk` the `@slopkit/decoy` package (`$out/lib/node_modules/@slopkit/decoy`). [`nix/package.nix`](../nix/package.nix) is `callPackage`-able, so the Rig layer below and other repos build both from a checkout without evaluating the flake. A tag `X.Y.Z` releases a self-extracting `decoy` binary through the `slopkit/cram` release component ([`cram.toml`](../cram.toml)) and publishes `@slopkit/decoy` to this project's npm registry ([`.gitlab-ci.yml`](../.gitlab-ci.yml)). See [Releasing](#releasing).
+`nix build .#decoy` builds the CLI and `nix build .#decoy-sdk` the `@slopkit/decoy` package (`$out/lib/node_modules/@slopkit/decoy`). [`nix/package.nix`](../nix/package.nix) is `callPackage`-able, so the Rig layer below and other repos build both from a checkout without evaluating the flake. A tag `X.Y.Z` releases a self-extracting `decoy` binary through the `slopkit/cram` release component ([`cram.toml`](../cram.toml)), packed from `.#decoy-slim`: the same binary with only the shared libraries it loads ([ADR](adr/2026-12-30-release-closure-adr.md)), and publishes `@slopkit/decoy` to this project's npm registry ([`.gitlab-ci.yml`](../.gitlab-ci.yml)). See [Releasing](#releasing).
 
 ### The Rig layer
 
