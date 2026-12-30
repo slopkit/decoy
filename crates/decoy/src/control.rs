@@ -263,15 +263,19 @@ fn check_handler(ctx: &ControlCtx, spec: &RuleSpec) -> ApiResult<()> {
 async fn add_rule(State(ctx): Ctx, body: Bytes) -> ApiResult {
     let value: Value = parse_body(&body)?;
     if let Value::Array(items) = value {
-        // Bulk create is all or nothing.
-        let mut created = Vec::new();
-        for item in items {
-            let spec: RuleSpec = serde_json::from_value(item).map_err(|e| {
+        // Bulk create is all or nothing, so every item is read before any is added.
+        let specs = items
+            .into_iter()
+            .map(serde_json::from_value)
+            .collect::<Result<Vec<RuleSpec>, _>>()
+            .map_err(|e| {
                 ApiError(
                     StatusCode::UNPROCESSABLE_ENTITY,
                     format!("invalid rule: {e}"),
                 )
             })?;
+        let mut created = Vec::new();
+        for spec in specs {
             let added = check_handler(&ctx, &spec)
                 .and_then(|_| ctx.state.add_rule(spec).map_err(Into::into));
             match added {
