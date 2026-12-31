@@ -21,7 +21,7 @@ A static musl build has a closure of one path and would drop all of it. We measu
 ## Consequences
 
 - The download is 10.5 MB smaller, and the unpacked store 50 MB smaller.
-- A panic with `RUST_BACKTRACE=1` prints addresses without function names in a release. Reproduce it with `.#decoy`, which is the same code with symbols.
+- A panic with `RUST_BACKTRACE=1` prints no frames in a release, and with `RUST_BACKTRACE=full` addresses without function names. Reproduce it with `.#decoy`, which is the same code with symbols.
 - A new native dependency that brings a shared library has to be added to `nix/slim-closure.nix`, together with its license notice; the build says so.
 - glibc features that need its data files do not work in a release: locales other than `C`, `iconv`, internationalized domain names through `getaddrinfo` (`AI_IDN`), and the NSS modules `db` and `hesiod`. `decoy` uses none of them.
 - `nix/slim-closure.nix` is the same file in slopkit/hunt; a fix goes to both.
