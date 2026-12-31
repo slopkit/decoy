@@ -80,6 +80,17 @@ test:
     - nix --extra-experimental-features 'nix-command flakes' build --no-link .#decoy .#decoy-sdk
     - nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#devenv -c devenv shell -- cargo test --locked
 
+# The Rig layer in rig/, built with Rig's nixpkgs, which is not the one of
+# flake.nix. Other workspaces take it from this repository (docs/guide.md).
+rig:check:
+  stage: test
+  needs: []
+  tags: [nix]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - nix --extra-experimental-features 'nix-command flakes' build --no-link --print-build-logs ./rig#checks.x86_64-linux.decoy-layer
+
 # Run Protector's check on the Nix runner, as slopkit/cram does: the Execution
 # Shell is substituted from cache.slopkit.dev, which other runners cannot use.
 protector:check:

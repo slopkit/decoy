@@ -1,6 +1,6 @@
 # The `decoy` CLI and the @slopkit/decoy SDK. `callPackage`-able on its own, so
-# other repos (the Rig `decoy` layer) can build them from a checkout of this one
-# without evaluating its flake.
+# the Rig layer (rig/layers/decoy) and other repos can build them without
+# evaluating this repository's flake.
 { lib, rustPlatform, stdenvNoCC }:
 let
   root = ../.;

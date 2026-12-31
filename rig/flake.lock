@@ -1,0 +1,50 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "rig": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1798655429,
+        "narHash": "sha256-iYaRp5JP43VgcxLP3hvlBK95S2fcV920rQf4DrYPIqM=",
+        "ref": "main",
+        "rev": "84641ba784c75c1aaf0345789825a2af1bb7f592",
+        "revCount": 2385,
+        "type": "git",
+        "url": "https://gitlab.techtailors.net/slopkit/rig"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://gitlab.techtailors.net/slopkit/rig"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": [
+          "rig",
+          "nixpkgs"
+        ],
+        "rig": "rig"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
