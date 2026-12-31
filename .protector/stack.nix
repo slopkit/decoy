@@ -27,39 +27,39 @@
 
   backends.clippy = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-clippy";
-    rev = "ea93ea2a91be7f8ba1826a25330e57ad4edce8b7";
+    rev = "51198f74540962531d0d21cf9c6a1dfb35d56da2";
   };
   backends.rustfmt = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-rustfmt";
-    rev = "d78414658cc8bc535ce62e1dc7997b0f117e0cd4";
+    rev = "ff72269c32e1282f5f2617fdcb081cdfa2ac6035";
   };
   backends.cargo-deny = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-deny";
-    rev = "4481ecf9da1c81b092c43f0245583da283a789f9";
+    rev = "ad5af7574a8c10ee7f345ea0da15f9ee6c132adf";
   };
   backends.cargo-machete = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-machete";
-    rev = "59f571b990254b3e734bac13c5e75f97ca52ef85";
+    rev = "693768092f1e5f32863381759088b93e1ed4e880";
   };
   backends.nixfmt = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-nixfmt";
-    rev = "90aebd14233f59c663b7f9f420bbd84afe7fe090";
+    rev = "68b521bbef3de66b1c5b8a77cfd96c9258fce9b4";
   };
   backends.statix = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix";
-    rev = "9340c69ae276ac2531b12d013653506c209d9523";
+    rev = "6dc3a0065a2247774bb142f2c1c787c6b2836bb5";
   };
   backends.deadnix = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-deadnix";
-    rev = "a62a580cd71a6670da3a0b989eccdc7531b550f1";
+    rev = "15d3480a422df3fba126693766a2212697ee36a2";
   };
   backends.shellcheck = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-shellcheck";
-    rev = "590ac89bb295d4fa9e6905bd069ba20bd3b2191e";
+    rev = "6be2b352c1802b78865498d96e8fbbc8d1713f45";
   };
   backends.gitlab-ci = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-gitlab-ci";
-    rev = "4d3e83db41f6501fe2cc45186f521085ee6c40e4";
+    rev = "10a61397892c45df2f69a79707cc52228e02c259";
     dependsOn = [ "shellcheck" ];
   };
 }

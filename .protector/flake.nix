@@ -12,31 +12,31 @@
       url = "git+https://gitlab.techtailors.net/slopkit/protector?rev=12dbae73dbe090fe4e6b134999ba6b2d23e6e9fb";
     };
     cargo-deny = {
-      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-deny?rev=4481ecf9da1c81b092c43f0245583da283a789f9";
+      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-deny?rev=ad5af7574a8c10ee7f345ea0da15f9ee6c132adf";
     };
     cargo-machete = {
-      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-machete?rev=59f571b990254b3e734bac13c5e75f97ca52ef85";
+      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-machete?rev=693768092f1e5f32863381759088b93e1ed4e880";
     };
     clippy = {
-      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-clippy?rev=ea93ea2a91be7f8ba1826a25330e57ad4edce8b7";
+      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-clippy?rev=51198f74540962531d0d21cf9c6a1dfb35d56da2";
     };
     deadnix = {
-      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-deadnix?rev=a62a580cd71a6670da3a0b989eccdc7531b550f1";
+      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-deadnix?rev=15d3480a422df3fba126693766a2212697ee36a2";
     };
     shellcheck = {
-      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-shellcheck?rev=590ac89bb295d4fa9e6905bd069ba20bd3b2191e";
+      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-shellcheck?rev=6be2b352c1802b78865498d96e8fbbc8d1713f45";
     };
     gitlab-ci = {
-      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-gitlab-ci?rev=4d3e83db41f6501fe2cc45186f521085ee6c40e4";
+      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-gitlab-ci?rev=10a61397892c45df2f69a79707cc52228e02c259";
     };
     nixfmt = {
-      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-nixfmt?rev=90aebd14233f59c663b7f9f420bbd84afe7fe090";
+      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-nixfmt?rev=68b521bbef3de66b1c5b8a77cfd96c9258fce9b4";
     };
     rustfmt = {
-      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-rustfmt?rev=d78414658cc8bc535ce62e1dc7997b0f117e0cd4";
+      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-rustfmt?rev=ff72269c32e1282f5f2617fdcb081cdfa2ac6035";
     };
     statix = {
-      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix?rev=9340c69ae276ac2531b12d013653506c209d9523";
+      url = "git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix?rev=6dc3a0065a2247774bb142f2c1c787c6b2836bb5";
     };
     slug-gitlab-gitlab-techtailors-net-slopkit-protector-rules__packs-gitlab = {
       url = "git+https://gitlab.techtailors.net/slopkit/protector-rules?rev=d3e83395033b90add893587ec564997ff7c28637";
@@ -153,7 +153,7 @@
             exec nix --extra-experimental-features 'nix-command flakes' shell \
               --option extra-substituters https://cache.slopkit.dev/slopkit \
               --option extra-trusted-public-keys slopkit:dfZ4b/kTj11uHKYX9P0rESOJe7xUdfWnwP/Kw9Jnvm4= \
-              'git+https://gitlab.techtailors.net/slopkit/protector?rev=12dbae73dbe090fe4e6b134999ba6b2d23e6e9fb' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-deny?rev=4481ecf9da1c81b092c43f0245583da283a789f9' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-machete?rev=59f571b990254b3e734bac13c5e75f97ca52ef85' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-clippy?rev=ea93ea2a91be7f8ba1826a25330e57ad4edce8b7' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-deadnix?rev=a62a580cd71a6670da3a0b989eccdc7531b550f1' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-shellcheck?rev=590ac89bb295d4fa9e6905bd069ba20bd3b2191e' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-gitlab-ci?rev=4d3e83db41f6501fe2cc45186f521085ee6c40e4' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-nixfmt?rev=90aebd14233f59c663b7f9f420bbd84afe7fe090' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-rustfmt?rev=d78414658cc8bc535ce62e1dc7997b0f117e0cd4' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix?rev=9340c69ae276ac2531b12d013653506c209d9523' 'nixpkgs#cargo-deny' 'nixpkgs#cargo' 'nixpkgs#rustc' 'nixpkgs#cargo-machete' 'nixpkgs#clippy' 'nixpkgs#cargo' 'nixpkgs#rustc' 'nixpkgs#deadnix' 'nixpkgs#shellcheck' 'nixpkgs#gitlab-ci-verify' 'nixpkgs#shellcheck' 'nixpkgs#nixfmt' 'nixpkgs#rustfmt' 'nixpkgs#statix' \
+              'git+https://gitlab.techtailors.net/slopkit/protector?rev=12dbae73dbe090fe4e6b134999ba6b2d23e6e9fb' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-deny?rev=ad5af7574a8c10ee7f345ea0da15f9ee6c132adf' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-cargo-machete?rev=693768092f1e5f32863381759088b93e1ed4e880' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-clippy?rev=51198f74540962531d0d21cf9c6a1dfb35d56da2' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-deadnix?rev=15d3480a422df3fba126693766a2212697ee36a2' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-shellcheck?rev=6be2b352c1802b78865498d96e8fbbc8d1713f45' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-gitlab-ci?rev=10a61397892c45df2f69a79707cc52228e02c259' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-nixfmt?rev=68b521bbef3de66b1c5b8a77cfd96c9258fce9b4' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-rustfmt?rev=ff72269c32e1282f5f2617fdcb081cdfa2ac6035' 'git+https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix?rev=6dc3a0065a2247774bb142f2c1c787c6b2836bb5' 'nixpkgs#cargo-deny' 'github:oxalica/rust-overlay/a1f0647af3cee99ebb5588c72b326ec46437bd9f#rust_1_101_0' 'nixpkgs#cargo-machete' 'github:oxalica/rust-overlay/a1f0647af3cee99ebb5588c72b326ec46437bd9f#rust_1_101_0' 'nixpkgs#deadnix' 'nixpkgs#shellcheck' 'nixpkgs#gitlab-ci-verify' 'nixpkgs#shellcheck' 'nixpkgs#nixfmt' 'github:oxalica/rust-overlay/a1f0647af3cee99ebb5588c72b326ec46437bd9f#rust_1_101_0' 'nixpkgs#statix' \
               -c protector "$@"
           '';
             protector.backends.cargo-deny.enable = true;
