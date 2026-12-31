@@ -801,15 +801,15 @@
         "nixpkgs": "nixpkgs_11"
       },
       "locked": {
-        "lastModified": 1791212836,
-        "narHash": "sha256-cLS4vRaN+uozrdakZSmY5u/XfMytpbuUfKbPVgP7sE0=",
-        "rev": "fe226b6f2926e4c3f3dbb9409afae02412a25bd9",
-        "revCount": 6,
+        "lastModified": 1798702127,
+        "narHash": "sha256-LkOk3Nm053uor4bI3yGRGe7eB9Ah+8aImTaUzEP6gD8=",
+        "rev": "9340c69ae276ac2531b12d013653506c209d9523",
+        "revCount": 10,
         "type": "git",
         "url": "https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix"
       },
       "original": {
-        "rev": "fe226b6f2926e4c3f3dbb9409afae02412a25bd9",
+        "rev": "9340c69ae276ac2531b12d013653506c209d9523",
         "type": "git",
         "url": "https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix"
       }

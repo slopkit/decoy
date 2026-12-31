@@ -47,7 +47,7 @@
   };
   backends.statix = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix";
-    rev = "fe226b6f2926e4c3f3dbb9409afae02412a25bd9";
+    rev = "9340c69ae276ac2531b12d013653506c209d9523";
   };
   backends.deadnix = {
     url = "gitlab:gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-deadnix";
