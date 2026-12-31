@@ -78,6 +78,8 @@ test:
   script:
     - set -euo pipefail
     - nix --extra-experimental-features 'nix-command flakes' build --no-link .#decoy .#decoy-sdk
+    # What a release packs, and `decoy --version` from it with nothing else in the store.
+    - nix --extra-experimental-features 'nix-command flakes' build --no-link .#decoy-slim .#checks.x86_64-linux.decoy-slim-starts
     - nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#devenv -c devenv shell -- cargo test --locked
 
 # The Rig layer in rig/, built with Rig's nixpkgs, which is not the one of

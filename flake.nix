@@ -4,7 +4,7 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
   outputs =
-    { nixpkgs, ... }:
+    { self, nixpkgs, ... }:
     let
       systems = [
         "x86_64-linux"
@@ -25,9 +25,17 @@
         {
           inherit (built) decoy decoy-sdk;
           default = built.decoy;
+          # What a release ships (cram.toml): the same binary with only the
+          # shared libraries it loads, 10.5 MB less to download.
+          decoy-slim = pkgs.callPackage ./nix/slim-closure.nix { package = built.decoy; };
           # Docker Compose and a cluster in a VM. Not a flake check: it needs KVM.
           containers-test = pkgs.callPackage ./nix/containers-test.nix { inherit (built) decoy; };
         }
       );
+
+      # `decoy --version` from the release closure, with nothing else in the store.
+      checks = forAllSystems (pkgs: {
+        decoy-slim-starts = self.packages.${pkgs.stdenv.hostPlatform.system}.decoy-slim.tests.starts;
+      });
     };
 }

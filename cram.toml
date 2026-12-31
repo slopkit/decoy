@@ -1,6 +1,8 @@
 # cram release manifest. On a tag, the slopkit/cram/release component packs the
-# flake output `.#decoy` into one self-extracting binary (no Nix needed on the
+# flake output `.#decoy-slim` into one self-extracting binary (no Nix needed on the
 # target) and uploads it as packages/generic/decoy/<version>/decoy-linux-amd64.
+# `.#decoy-slim` is `.#decoy` with only the shared libraries it loads
+# (nix/slim-closure.nix); the binary is dynamically linked, so not `relocatable`.
 # `version` is the source of truth: a release is `cram bump` (the manual `cram:bump` job),
 # which rewrites it and every file in `version_files` together and tags the commit.
 [[app]]
@@ -8,7 +10,7 @@ name     = "decoy"
 version  = "0.2.0"
 domain   = "decoy.slopkit.dev"
 channels = ["stable"]
-flake    = ".#decoy"
+flake    = ".#decoy-slim"
 bin      = "bin/decoy"
 version_files = [
   "Cargo.lock",
