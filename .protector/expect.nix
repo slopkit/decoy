@@ -15,7 +15,6 @@
     { policy = "clippy/clippy::unwrap_used"; subject = "crates/decoy/src/setup.rs"; digest = "faa14aaf9ef87b085871af17e3a5c6cc8395f346681808c9726773e1652219f3"; }
     { policy = "clippy/clippy::unwrap_used"; subject = "crates/decoy/src/state.rs"; digest = "458353df677f3fe2971b44d8abd32d617c3319b0c0011dbb1230657c7a8882d9"; }
     { policy = "clippy/clippy::unwrap_used"; subject = "crates/decoy/src/upstream.rs"; digest = "3c32572edd9da04781d90cf99ee26bf27c4f4ff1ab0e4b2f4a57f6c5743599b8"; }
-    { policy = "nixfmt/nixfmt"; subject = "nix/package.nix"; digest = "9012a0dacf0e101837da409e9eec8a06eb6eecff95eada885e5a403472d45229"; }
     { policy = "rustfmt/rustfmt"; subject = "crates/decoy/src/lib.rs"; digest = "f8450a3898063a656f8617519dfe05f55ce4c340b4e2a6229581a8d467c701c5"; }
     { policy = "rustfmt/rustfmt"; subject = "crates/decoy/src/rule_host.rs"; digest = "c73cc0bb1a96660c1b42785d3885b0fb91a7f769b891b3cba65d8cf8e81ee566"; }
     { policy = "rustfmt/rustfmt"; subject = "crates/decoy/tests/rule_host.rs"; digest = "27e399b3451e2d6b498240de18c4f53012a9d809c0fb908ded368bd51821f586"; }

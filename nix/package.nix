@@ -1,8 +1,18 @@
 # The `decoy` CLI and the @slopkit/decoy SDK. `callPackage`-able on its own, so
 # the Rig layer (rig/layers/decoy) and other repos can build them without
 # evaluating this repository's flake.
-{ lib, rustPlatform, stdenvNoCC }:
+{
+  lib,
+  buildPackages,
+  makeRustPlatform,
+  stdenvNoCC,
+}:
 let
+  rust = import ./rust.nix buildPackages;
+  rustPlatform = makeRustPlatform {
+    cargo = rust;
+    rustc = rust;
+  };
   root = ../.;
   # The Rust workspace, and the Rule Host script it embeds with include_str!.
   rustSrc = lib.fileset.toSource {
@@ -26,7 +36,10 @@ in
       # Git dependencies need their source hash.
       outputHashes."slopkit-analytics-0.3.1" = "sha256-4BQd4jjBqKrv/FbV+tPV1hdH/SANthUTe1yLYdNQ9+k=";
     };
-    cargoBuildFlags = [ "--package" "decoy" ];
+    cargoBuildFlags = [
+      "--package"
+      "decoy"
+    ];
     # The tests start Decoy, fake origins and Rule Hosts (node, bun, deno); run
     # them in the dev shell (`cargo test`), not in the sandbox.
     doCheck = false;
