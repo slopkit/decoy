@@ -35,6 +35,8 @@ default:
     when: [runner_system_failure, scheduler_failure]
 
 include:
+  # What devenv.nix installs, into the Nix cache that agent sessions read.
+  - component: $CI_SERVER_FQDN/slopkit/attic-push/devenv@main
   # AGENTS.md, CLAUDE.md and Agent Skills lint (slopkit/skills, templates/agent-docs).
   - component: $CI_SERVER_FQDN/slopkit/skills/agent-docs@main
   # Run the Protector build `.protector/stack.nix` pins: bump its protector
@@ -44,7 +46,7 @@ include:
     inputs:
       stage: check
       gate: ci
-      version: "1446341f"
+      version: "12dbae73"
   - project: "slopkit/agency"
     ref: "main"
     file: "/templates/gitlab-ci/agentic.yml"

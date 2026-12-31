@@ -656,15 +656,15 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1798501057,
-        "narHash": "sha256-bZBuCyFFmTpbjZyDCkyTrrVC5xYsJryzi0w+uzIlONo=",
-        "rev": "1446341ff77365507966328de942dbbb920187c8",
-        "revCount": 379,
+        "lastModified": 1798720077,
+        "narHash": "sha256-CNg62KmXhagVM/40o4rqsEzldYwtstf/ASkCGI7S+60=",
+        "rev": "12dbae73dbe090fe4e6b134999ba6b2d23e6e9fb",
+        "revCount": 419,
         "type": "git",
         "url": "https://gitlab.techtailors.net/slopkit/protector"
       },
       "original": {
-        "rev": "1446341ff77365507966328de942dbbb920187c8",
+        "rev": "12dbae73dbe090fe4e6b134999ba6b2d23e6e9fb",
         "type": "git",
         "url": "https://gitlab.techtailors.net/slopkit/protector"
       }
@@ -801,15 +801,15 @@
         "nixpkgs": "nixpkgs_11"
       },
       "locked": {
-        "lastModified": 1791212836,
-        "narHash": "sha256-cLS4vRaN+uozrdakZSmY5u/XfMytpbuUfKbPVgP7sE0=",
-        "rev": "fe226b6f2926e4c3f3dbb9409afae02412a25bd9",
-        "revCount": 6,
+        "lastModified": 1798702127,
+        "narHash": "sha256-LkOk3Nm053uor4bI3yGRGe7eB9Ah+8aImTaUzEP6gD8=",
+        "rev": "9340c69ae276ac2531b12d013653506c209d9523",
+        "revCount": 10,
         "type": "git",
         "url": "https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix"
       },
       "original": {
-        "rev": "fe226b6f2926e4c3f3dbb9409afae02412a25bd9",
+        "rev": "9340c69ae276ac2531b12d013653506c209d9523",
         "type": "git",
         "url": "https://gitlab.techtailors.net/slopkit/protector-backends/protector-adapter-statix"
       }
