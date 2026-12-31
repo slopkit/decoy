@@ -1,6 +1,9 @@
 { pkgs, lib, ... }:
 {
-  languages.rust.enable = true;
+  languages.rust = {
+    enable = true;
+    toolchainFile = ./rust-toolchain.toml;
+  };
   languages.javascript = {
     enable = true;
     package = lib.mkDefault pkgs.nodejs_26;
