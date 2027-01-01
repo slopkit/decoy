@@ -40,6 +40,10 @@ in
       "--package"
       "decoy"
     ];
+    # Relative relocations in the packed form (DT_RELR): .rela.dyn shrinks from
+    # 517 kB to 10 kB, 29 kB of the download. The loader has to know the form;
+    # glibc does since 2.36, and a release carries its own.
+    env.RUSTFLAGS = "-C link-arg=-Wl,-z,pack-relative-relocs";
     # The tests start Decoy, fake origins and Rule Hosts (node, bun, deno); run
     # them in the dev shell (`cargo test`), not in the sandbox.
     doCheck = false;

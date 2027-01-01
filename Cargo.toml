@@ -7,6 +7,14 @@ edition = "2024"
 license = "EUPL-1.2"
 publish = false
 
+# One optimization pass over the whole program. Against cargo's defaults (no LTO,
+# 16 units) bin/decoy is 3.9 MB smaller, 0.7 MB of the download, and `decoy serve`
+# under load needs 6 % (HTTP) to 8 % (HTTP/2) less CPU time. A release build takes
+# 75 s instead of 35 s. docs/adr/2027-01-01-release-profile-adr.md has the numbers.
+[profile.release]
+lto = true
+codegen-units = 1
+
 # Full debug info is most of target/. Panics keep file and line for our own code.
 [profile.dev]
 debug = "line-tables-only"
